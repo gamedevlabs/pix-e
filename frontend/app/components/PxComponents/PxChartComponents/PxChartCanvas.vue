@@ -9,6 +9,7 @@ import {
   type Node,
   type NodeSelectionChange,
   type SnapGrid,
+  type Edge,
   useVueFlow,
 } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
@@ -23,7 +24,7 @@ const emit = defineEmits<{
   (e: 'containerAdded' | 'edgeConnected'): void
 }>()
 
-const { screenToFlowCoordinate, _onPaneReady, getSelectedEdges } = useVueFlow()
+const { screenToFlowCoordinate, _onPaneReady, getSelectedEdges, addSelectedEdges, removeSelectedEdges } = useVueFlow()
 
 const chartId = props.chartId
 const { success: successToast, error: errorToast } = usePixeToast()
@@ -112,14 +113,16 @@ const menuSnapToGrid = ref(true)
 //same distance as background grid
 const grid = [20, 20] as SnapGrid
 
-const contextMenuOpen = ref(false)
+const paneContextMenuOpen = ref(false)
+const edgeContextMenuOpen = ref(false)
 const contextMenuVirtualElement = ref({
   getBoundingClientRect: () => new DOMRect(0, 0, 0, 0),
 })
+const edgeContextMenuEdge = ref<Edge | null>(null)
 const mousePos = ref({ x: 0, y: 0 })
 const { vueFlowRef } = useVueFlow()
 
-const menuItems = computed(() => [
+const paneContextMenuItems = computed(() => [
   {
     label: 'Create new node',
     kbds: 'N',
@@ -146,6 +149,31 @@ const menuItems = computed(() => [
     checked: menuSnapToGrid.value,
     onUpdateChecked(checked: boolean) {
       menuSnapToGrid.value = checked
+    },
+  },
+])
+
+const edgeContextMenuItems = computed(() => [
+  {
+    label: 'Delete edge',
+    kbds: '⌫',
+    icon: 'i-heroicons-trash',
+    onSelect() {
+      deleteEdge(edgeContextMenuEdge.value?.id)
+    },
+  },
+  {
+    label: 'Edit locks',
+    icon: getSelectedEdges.value[0]?.data?.locks.length ? 'i-heroicons-lock-open' : 'i-heroicons-lock-closed',
+    onSelect() {
+      handleEditLocks()
+    }
+  },
+  {
+    label: getSelectedEdges.value[0]?.data?.bidirectional ? 'Make unidirectional' : 'Make bidirectional',
+    icon: getSelectedEdges.value[0]?.data?.bidirectional ? 'i-heroicons-arrow-right' : 'i-heroicons-arrows-right-left',
+    onSelect() {
+      handleChangeEdgeDirectionality()
     },
   },
 ])
@@ -381,7 +409,7 @@ async function handleToggleSnapToGrid() {
   menuSnapToGrid.value = !menuSnapToGrid.value
 }
 
-async function onContextMenu(mouseEvent: MouseEvent) {
+async function onPaneContextMenu(mouseEvent: MouseEvent) {
   // prevent the browser's default menu
   mouseEvent.preventDefault()
 
@@ -393,7 +421,21 @@ async function onContextMenu(mouseEvent: MouseEvent) {
     getBoundingClientRect: () => new DOMRect(mouseEvent.clientX, mouseEvent.clientY, 0, 0),
   }
 
-  contextMenuOpen.value = true
+  paneContextMenuOpen.value = true
+}
+async function onEdgeContextMenu(edgeMouseEvent: EdgeMouseEvent) {
+  edgeMouseEvent.event.preventDefault()
+
+  //removeSelectedEdges(edges.value.filter(e => e.selected))
+  edges.value.forEach(e => {e.selected = false})
+  addSelectedEdges([edgeMouseEvent.edge])
+
+
+  contextMenuVirtualElement.value = {
+    getBoundingClientRect: () => new DOMRect(edgeMouseEvent.event.clientX, edgeMouseEvent.event.clientY, 0, 0),
+  }
+  edgeContextMenuEdge.value = edgeMouseEvent.edge
+  edgeContextMenuOpen.value = true
 }
 
 const pxNodeIdsInPath = computed(() => {
@@ -562,9 +604,25 @@ async function handleChangeEdgeDirectionality() {
       </template>
     </PxChartToolbar>
 
+    <!-- pane right click menu -->
     <UDropdownMenu
-      v-model:open="contextMenuOpen"
-      :items="menuItems"
+      v-model:open="paneContextMenuOpen"
+      :items="paneContextMenuItems"
+      :modal="false"
+      :content="{
+        reference: contextMenuVirtualElement,
+        side: 'right',
+        align: 'start',
+      }"
+    >
+      <!-- invisible item the dropdown menu is initially centered on -->
+      <div class="hidden pointer-events-none" />
+    </UDropdownMenu>
+
+    <!-- edge right click menu -->
+    <UDropdownMenu
+      v-model:open="edgeContextMenuOpen"
+      :items="edgeContextMenuItems"
       :modal="false"
       :content="{
         reference: contextMenuVirtualElement,
@@ -595,7 +653,8 @@ async function handleChangeEdgeDirectionality() {
       @connect="onConnect"
       @nodes-change="onNodesChange"
       @edges-change="onEdgesChange"
-      @pane-context-menu="onContextMenu($event)"
+      @pane-context-menu="onPaneContextMenu($event)"
+      @edge-context-menu="onEdgeContextMenu($event)"
       @node-click="handleNodeClick"
     >
       <!--@nodes-initialized="fitView()"-->
