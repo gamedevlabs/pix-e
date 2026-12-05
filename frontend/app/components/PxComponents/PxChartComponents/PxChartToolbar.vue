@@ -8,14 +8,14 @@ const emit = defineEmits<{
       | 'addExistingNode'
       | 'toggleSnapToGrid'
       | 'editSettings'
-      | 'editLocks'
-      | 'changeEdgeDirectionality',
+      // | 'editLocks'
+      // | 'changeEdgeDirectionality',
   ): void
 }>()
 
 const props = defineProps<{
   menuSnapToGrid: boolean
-  selectedEdges: GraphEdge[]
+  // selectedEdges: GraphEdge[]
   chartId: string
 }>()
 
@@ -33,9 +33,9 @@ async function handleToggleSnapToGrid() {
   emit('toggleSnapToGrid')
 }
 
-const singleEdgeSelected = computed(() => {
-  return props.selectedEdges.length === 1
-})
+// const singleEdgeSelected = computed(() => {
+//   return props.selectedEdges.length === 1
+// })
 </script>
 
 <template>
@@ -96,7 +96,7 @@ const singleEdgeSelected = computed(() => {
       </UTooltip>
       <USeparator orientation="vertical" class="h-10" size="sm" />
       <!-- Edge-specific Action, only available when edge is selected -->
-      <UTooltip
+      <!-- <UTooltip
         v-if="singleEdgeSelected"
         text="Add or Edit Locks"
         :content="{ align: 'center', side: 'right' }"
@@ -119,7 +119,7 @@ const singleEdgeSelected = computed(() => {
           @click="emit('changeEdgeDirectionality')"
         />
       </UTooltip>
-      <USeparator v-if="singleEdgeSelected" orientation="vertical" class="h-10" size="sm" />
+      <USeparator v-if="singleEdgeSelected" orientation="vertical" class="h-10" size="sm" /> -->
     </div>
 
     <!-- Temporary Buttons -->

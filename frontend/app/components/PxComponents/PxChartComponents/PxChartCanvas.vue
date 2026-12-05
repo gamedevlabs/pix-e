@@ -24,7 +24,7 @@ const emit = defineEmits<{
   (e: 'containerAdded' | 'edgeConnected'): void
 }>()
 
-const { screenToFlowCoordinate, _onPaneReady, getSelectedEdges, addSelectedEdges, removeSelectedEdges } = useVueFlow()
+const { screenToFlowCoordinate, _onPaneReady, getSelectedEdges, addSelectedEdges } = useVueFlow()
 
 const chartId = props.chartId
 const { success: successToast, error: errorToast } = usePixeToast()
@@ -423,6 +423,7 @@ async function onPaneContextMenu(mouseEvent: MouseEvent) {
 
   paneContextMenuOpen.value = true
 }
+
 async function onEdgeContextMenu(edgeMouseEvent: EdgeMouseEvent) {
   edgeMouseEvent.event.preventDefault()
 
@@ -535,8 +536,6 @@ async function handleChangeEdgeDirectionality() {
       @add-new-node="handleAddContainerFromPanel(true, false)"
       @toggle-snap-to-grid="handleToggleSnapToGrid()"
       @edit-settings="handleEditSettings()"
-      @edit-locks="handleEditLocks()"
-      @change-edge-directionality="handleChangeEdgeDirectionality()"
     >
       <template #right>
         <!-- Context Strategy Analysis Button -->
@@ -655,6 +654,7 @@ async function handleChangeEdgeDirectionality() {
       @edges-change="onEdgesChange"
       @pane-context-menu="onPaneContextMenu($event)"
       @edge-context-menu="onEdgeContextMenu($event)"
+      @edge-click="onEdgeContextMenu($event)"
       @node-click="handleNodeClick"
     >
       <!--@nodes-initialized="fitView()"-->
