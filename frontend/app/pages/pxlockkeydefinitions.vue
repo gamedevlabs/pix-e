@@ -74,7 +74,7 @@ async function handleUpdateKey(updatedDefinition: PxKeyDefinition) {
 }
 
 // see https://github.com/delowardev/vue3-emoji-picker/?tab=readme-ov-file#usage
-async function onSelectKeyEmoji(emoji) {
+function onSelectKeyEmoji(emoji) {
   keyState.value.symbol = emoji.i
 }
 

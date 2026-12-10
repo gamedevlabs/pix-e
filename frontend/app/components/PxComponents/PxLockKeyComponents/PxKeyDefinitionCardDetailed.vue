@@ -42,7 +42,7 @@ function emitDelete() {
   emit('delete', props.definition.id)
 }
 
-async function onSelectKeyEmoji(emoji) {
+function onSelectKeyEmoji(emoji) {
   editForm.value.symbol = emoji.i
 }
 </script>
