@@ -35,7 +35,7 @@ export interface PxLockDefinition {
   unlock_mode: PxUnlockModeType
   created_at: string
   updated_at: string
-  owner: number | null
+  created_by: number | null
 }
 
 export interface PxKeyDefinition {

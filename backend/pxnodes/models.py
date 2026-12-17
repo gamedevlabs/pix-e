@@ -447,12 +447,12 @@ class PxLockDefinition(models.Model):
     unlock_mode = models.CharField(max_length=20, choices=UNLOCK_MODE_CHOICES)
     unlocked_by = models.ManyToManyField(PxKeyDefinition)
 
-    owner = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        unique_together = ["owner", "id"]
+        unique_together = ["created_by", "id"]
 
     def __str__(self):
         return f"{self.name}"

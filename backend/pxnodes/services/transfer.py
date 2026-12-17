@@ -24,7 +24,7 @@ def export_project_data(project):
     px_component = PxComponent.objects.filter(node__in=px_nodes)
     px_key_definition = PxKeyDefinition.objects.filter(owner=project.user)
     px_key_assignment = PxKeyAssignment.objects.filter(owner=project.user)
-    px_lock_definition = PxLockDefinition.objects.filter(owner=project.user)
+    px_lock_definition = PxLockDefinition.objects.filter(created_by=project.user)
 
     return {
         "px_nodes": PxNodeSerializer(px_nodes, many=True).data,
@@ -111,7 +111,7 @@ def import_project_data(project, payload, user):
         old_id = d["id"]
 
         lock, _created = PxLockDefinition.objects.get_or_create(
-            owner=user,
+            created_by=user,
             name=d["name"],
             defaults={
                 "soft_gate": d["soft_gate"],

@@ -1296,8 +1296,8 @@ class PxLockDefinitionViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         if self.action == "list":
-            return PxLockDefinition.objects.filter(owner=self.request.user)
+            return PxLockDefinition.objects.filter(created_by=self.request.user)
         return PxLockDefinition.objects.order_by("created_at")
 
     def perform_create(self, serializer):
-        serializer.save(id=uuid.uuid4(), owner=self.request.user)
+        serializer.save(id=uuid.uuid4(), created_by=self.request.user)
