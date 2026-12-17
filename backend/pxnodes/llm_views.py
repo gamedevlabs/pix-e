@@ -74,7 +74,7 @@ class NodeFeedbackView(ViewSet):
                     return JsonResponse({"error": "Node not found"}, status=404)
 
                 user = cast(User, request.user)
-                if node.owner != user:
+                if node.created_by != user:
                     return JsonResponse({"error": "Not authorized"}, status=403)
 
                 model = request.data.get("model", "gemini")
@@ -144,7 +144,7 @@ class NodeFeedbackView(ViewSet):
                     return JsonResponse({"error": "Node not found"}, status=404)
 
                 user = cast(User, request.user)
-                if node.owner != user:
+                if node.created_by != user:
                     return JsonResponse({"error": "Not authorized"}, status=403)
 
                 model = request.data.get("model", "gemini")
@@ -237,7 +237,7 @@ class NodeFeedbackView(ViewSet):
                     return JsonResponse({"error": "Node not found"}, status=404)
 
                 user = cast(User, request.user)
-                if node.owner != user:
+                if node.created_by != user:
                     return JsonResponse({"error": "Not authorized"}, status=403)
 
                 name = request.data.get("name")
@@ -263,7 +263,7 @@ class NodeFeedbackView(ViewSet):
 
                     if comp_id is not None and new_value is not None:
                         component = PxComponent.objects.filter(
-                            id=comp_id, node=node, owner=user
+                            id=comp_id, node=node, created_by=user
                         ).first()
                         if component:
                             component.value = new_value

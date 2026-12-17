@@ -31,9 +31,9 @@ class ExportDataView(APIView):
     def get(self, request, *args, **kwargs):
         user = request.user
 
-        pxnodes = PxNode.objects.filter(owner=user)
-        pxcomponents = PxComponent.objects.filter(owner=user)
-        pxcomponentdefinitions = PxComponentDefinition.objects.filter(owner=user)
+        pxnodes = PxNode.objects.filter(created_by=user)
+        pxcomponents = PxComponent.objects.filter(created_by=user)
+        pxcomponentdefinitions = PxComponentDefinition.objects.filter(created_by=user)
 
         pxcharts = PxChart.objects.filter(owner=user)
         pxchartcontainers = PxChartContainer.objects.filter(owner=user)
@@ -75,7 +75,7 @@ class ImportDataView(APIView):
             new_id = uuid.uuid4()
             obj, created = PxComponentDefinition.objects.update_or_create(
                 id=new_id,
-                owner=user,
+                created_by=user,
                 defaults={
                     k: v for k, v in componentdefinition_data.items() if k != "id"
                 },
@@ -87,7 +87,7 @@ class ImportDataView(APIView):
             new_id = uuid.uuid4()
             obj, created = PxNode.objects.update_or_create(
                 id=new_id,
-                owner=user,
+                created_by=user,
                 defaults={k: v for k, v in node_data.items() if k != "id"},
             )
             total_id_map[old_id] = new_id
@@ -99,7 +99,7 @@ class ImportDataView(APIView):
             new_id = uuid.uuid4()
             obj, created = PxComponent.objects.update_or_create(
                 id=new_id,
-                owner=user,
+                created_by=user,
                 node_id=total_id_map[old_node_id],
                 definition_id=total_id_map[old_definition_id],
                 defaults={

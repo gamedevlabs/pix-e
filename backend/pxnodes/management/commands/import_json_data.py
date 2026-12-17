@@ -140,9 +140,9 @@ class Command(BaseCommand):
             (PxNode, "nodes"),
         ]
 
-        node_filters = {"owner": user}
+        node_filters = {"created_by": user}
         chart_filters = {"owner": user}
-        definition_filters = {"owner": user}
+        definition_filters = {"created_by": user}
         if project:
             node_filters["project"] = project
             chart_filters["project"] = project
@@ -190,14 +190,14 @@ class Command(BaseCommand):
             if model is PxComponent:
                 node_queryset = PxNode.objects.filter(**node_filters)
                 count = model.objects.filter(
-                    owner=user,
+                    created_by=user,
                     node__in=node_queryset,
                 ).count()
                 if count > 0:
                     self.stdout.write(f"  Deleting {count} {name}...")
                     if not dry_run:
                         model.objects.filter(
-                            owner=user,
+                            created_by=user,
                             node__in=node_queryset,
                         ).delete()
                 continue
@@ -273,7 +273,7 @@ class Command(BaseCommand):
                 id=node_id,
                 name=node_data["name"],
                 description=node_data.get("description", ""),
-                owner=user,
+                created_by=user,
                 project=project,
             )
             if not dry_run:
@@ -294,7 +294,7 @@ class Command(BaseCommand):
                 id=def_id,
                 name=def_data["name"],
                 type=def_data["type"],
-                owner=user,
+                created_by=user,
                 project=project,
             )
             if not dry_run:
@@ -315,10 +315,10 @@ class Command(BaseCommand):
             if chart_data.get("associatedNode"):
                 node_id = uuid.UUID(chart_data["associatedNode"])
                 if not dry_run:
-                    associated_node = PxNode.objects.get(id=node_id, owner=user)
+                    associated_node = PxNode.objects.get(id=node_id, created_by=user)
                 else:
                     # In dry run, create a temporary reference
-                    associated_node = PxNode(id=node_id, owner=user)
+                    associated_node = PxNode(id=node_id, created_by=user)
 
             chart = PxChart(
                 id=chart_id,
@@ -346,18 +346,18 @@ class Command(BaseCommand):
             def_id = uuid.UUID(comp_data["definition"])
 
             if not dry_run:
-                node = PxNode.objects.get(id=node_id, owner=user)
-                definition = PxComponentDefinition.objects.get(id=def_id, owner=user)
+                node = PxNode.objects.get(id=node_id, created_by=user)
+                definition = PxComponentDefinition.objects.get(id=def_id, created_by=user)
             else:
-                node = PxNode(id=node_id, owner=user)
-                definition = PxComponentDefinition(id=def_id, owner=user)
+                node = PxNode(id=node_id, created_by=user)
+                definition = PxComponentDefinition(id=def_id, created_by=user)
 
             component = PxComponent(
                 id=comp_id,
                 node=node,
                 definition=definition,
                 value=comp_data["value"],
-                owner=user,
+                created_by=user,
             )
             if not dry_run:
                 component.save()
@@ -380,13 +380,13 @@ class Command(BaseCommand):
                 content = None
                 if container_data.get("content"):
                     content_id = uuid.UUID(container_data["content"])
-                    content = PxNode.objects.get(id=content_id, owner=user)
+                    content = PxNode.objects.get(id=content_id, created_by=user)
             else:
                 chart = PxChart(id=chart_id, owner=user)
                 content = None
                 if container_data.get("content"):
                     content_id = uuid.UUID(container_data["content"])
-                    content = PxNode(id=content_id, owner=user)
+                    content = PxNode(id=content_id, created_by=user)
 
             container = PxChartContainer(
                 id=container_id,

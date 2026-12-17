@@ -47,7 +47,7 @@ export interface PxKeyDefinition {
   unique: boolean // can also be verified. alternatively: show summary with count of each key
   created_at: string
   updated_at: string
-  owner: number | null
+  created_by: number | null
 }
 
 export interface PxLock {
@@ -58,7 +58,7 @@ export interface PxLock {
   count: number
   created_at: string
   updated_at: string
-  owner: number | null
+  created_by: number | null
 }
 
 export interface PxKey {
@@ -68,5 +68,5 @@ export interface PxKey {
   count: number
   created_at: string
   updated_at: string
-  owner: number | null
+  created_by: number | null
 }

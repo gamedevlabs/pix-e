@@ -96,7 +96,7 @@ def _clone_nodes(
             id=uuid.uuid4(),
             name=definition.name,
             type=definition.type,
-            owner=user,
+            created_by=user,
             project=new_project,
         )
         def_map[str(definition.id)] = new_def
@@ -107,7 +107,7 @@ def _clone_nodes(
             id=uuid.uuid4(),
             name=node.name,
             description=node.description,
-            owner=user,
+            created_by=user,
             project=new_project,
         )
         node_map[str(node.id)] = new_node
@@ -120,7 +120,7 @@ def _clone_nodes(
                     id=uuid.uuid4(),
                     name=component.definition.name,
                     type=component.definition.type,
-                    owner=user,
+                    created_by=user,
                     project=new_project,
                 )
                 def_map[str(component.definition_id)] = comp_def
@@ -129,7 +129,7 @@ def _clone_nodes(
                 node=new_node,
                 definition=comp_def,
                 value=component.value,
-                owner=user,
+                created_by=user,
             )
 
 

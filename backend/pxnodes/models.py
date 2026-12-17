@@ -10,7 +10,7 @@ class PxNode(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=255)
     description = models.TextField()
-    owner = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     project = models.ForeignKey(
         "projects.Project",
         on_delete=models.CASCADE,
@@ -21,7 +21,7 @@ class PxNode(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        unique_together = ["owner", "id"]
+        unique_together = ["created_by", "id"]
 
     def __str__(self):
         return self.name
@@ -33,7 +33,7 @@ class PxComponentDefinition(models.Model):
     TYPE_CHOICES = [("number", "Number"), ("string", "String"), ("boolean", "Boolean")]
     name = models.CharField(max_length=255)
     type = models.CharField(max_length=20, choices=TYPE_CHOICES)
-    owner = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     project = models.ForeignKey(
         "projects.Project",
         on_delete=models.CASCADE,
@@ -44,7 +44,7 @@ class PxComponentDefinition(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        unique_together = ["owner", "id"]
+        unique_together = ["created_by", "id"]
 
     def __str__(self):
         return f"{self.name} ({self.type})"
@@ -60,13 +60,13 @@ class PxComponent(models.Model):
     definition = models.ForeignKey("PxComponentDefinition", on_delete=models.CASCADE)
     value = models.JSONField()
 
-    owner = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        unique_together = ["owner", "id"]
+        unique_together = ["created_by", "id"]
 
     def __str__(self):
         return f"{self.node.name} - {self.definition.name}: ({self.value})"
@@ -399,12 +399,12 @@ class PxKeyDefinition(models.Model):
     fixed = models.BooleanField()
     unique = models.BooleanField()
 
-    owner = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        unique_together = ["owner", "id"]
+        unique_together = ["created_by", "id"]
 
     def __str__(self):
         return f"{self.name} ({self.key_type})"
@@ -419,12 +419,12 @@ class PxKeyAssignment(models.Model):
 
     definition = models.ForeignKey("PxKeyDefinition", on_delete=models.CASCADE)
 
-    owner = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        unique_together = ["owner", "id"]
+        unique_together = ["created_by", "id"]
 
     def __str__(self):
         return f"{self.node.name} - {self.definition.name}: ({self.count})"

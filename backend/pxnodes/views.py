@@ -51,7 +51,7 @@ class PxNodeViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         project = get_current_project(self.request.user)
-        queryset = PxNode.objects.filter(owner=self.request.user)
+        queryset = PxNode.objects.filter(created_by=self.request.user)
         if project:
             return queryset.filter(project=project)
         return queryset.filter(project__isnull=True)
@@ -63,7 +63,7 @@ class PxNodeViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         project = get_current_project(self.request.user)
-        serializer.save(id=uuid.uuid4(), owner=self.request.user, project=project)
+        serializer.save(id=uuid.uuid4(), created_by=self.request.user, project=project)
 
 
 class PxComponentDefinitionViewSet(viewsets.ModelViewSet):
@@ -72,14 +72,14 @@ class PxComponentDefinitionViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         project = get_current_project(self.request.user)
-        queryset = PxComponentDefinition.objects.filter(owner=self.request.user)
+        queryset = PxComponentDefinition.objects.filter(created_by=self.request.user)
         if project:
             return queryset.filter(project=project)
         return queryset.filter(project__isnull=True)
 
     def perform_create(self, serializer):
         project = get_current_project(self.request.user)
-        serializer.save(id=uuid.uuid4(), owner=self.request.user, project=project)
+        serializer.save(id=uuid.uuid4(), created_by=self.request.user, project=project)
 
 
 class PxComponentViewSet(viewsets.ModelViewSet):
@@ -88,7 +88,7 @@ class PxComponentViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         project = get_current_project(self.request.user)
-        queryset = PxComponent.objects.filter(owner=self.request.user)
+        queryset = PxComponent.objects.filter(created_by=self.request.user)
         if project:
             return queryset.filter(node__project=project)
         return queryset.filter(node__project__isnull=True)
@@ -98,7 +98,7 @@ class PxComponentViewSet(viewsets.ModelViewSet):
         node = serializer.validated_data.get("node")
         if node and node.project_id != (project.id if project else None):
             raise ValidationError("Node does not belong to the active project.")
-        serializer.save(id=uuid.uuid4(), owner=self.request.user)
+        serializer.save(id=uuid.uuid4(), created_by=self.request.user)
 
 
 class StructuralMemoryGenerateView(APIView):
@@ -1270,11 +1270,11 @@ class PxKeyDefinitionViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         if self.action == "list":
-            return PxKeyDefinition.objects.filter(owner=self.request.user)
+            return PxKeyDefinition.objects.filter(created_by=self.request.user)
         return PxKeyDefinition.objects.order_by("created_at")
 
     def perform_create(self, serializer):
-        serializer.save(id=uuid.uuid4(), owner=self.request.user)
+        serializer.save(id=uuid.uuid4(), created_by=self.request.user)
 
 
 class PxKeyAssignmentViewSet(viewsets.ModelViewSet):
@@ -1283,11 +1283,11 @@ class PxKeyAssignmentViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         if self.action == "list":
-            return PxKeyAssignment.objects.filter(owner=self.request.user)
+            return PxKeyAssignment.objects.filter(created_by=self.request.user)
         return PxKeyAssignment.objects.order_by("created_at")
 
     def perform_create(self, serializer):
-        serializer.save(id=uuid.uuid4(), owner=self.request.user)
+        serializer.save(id=uuid.uuid4(), created_by=self.request.user)
 
 
 class PxLockDefinitionViewSet(viewsets.ModelViewSet):

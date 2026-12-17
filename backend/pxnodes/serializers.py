@@ -72,12 +72,12 @@ class PxNodeSerializer(serializers.ModelSerializer):
             "id",
             "name",
             "description",
-            "owner",
+            "created_by",
             "project",
             "updated_at",
             "created_at",
         ]
-        read_only_fields = ["owner", "project", "created_at", "updated_at"]
+        read_only_fields = ["created_by", "project", "created_at", "updated_at"]
 
     def update(self, instance, validated_data):
         if "id" in validated_data and validated_data["id"] != instance.id:
@@ -102,12 +102,12 @@ class PxNodeDetailSerializer(serializers.ModelSerializer):
             "components",
             "keys",
             "charts",
-            "owner",
+            "created_by",
             "project",
             "updated_at",
             "created_at",
         ]
-        read_only_fields = ["owner", "project", "created_at", "updated_at"]
+        read_only_fields = ["created_by", "project", "created_at", "updated_at"]
 
     def update(self, instance, validated_data):
         if "id" in validated_data and validated_data["id"] != instance.id:

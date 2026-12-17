@@ -10,7 +10,7 @@ interface PxComponentDefinition {
   type: PxValueType
   created_at: string
   updated_at: string
-  owner: number | null
+  created_by: number | null
   project?: number | null
 }
 
@@ -41,7 +41,7 @@ interface PxNode extends NamedEntity {
   charts: PxChart[]
   created_at: string
   updated_at: string
-  owner: number | null
+  created_by: number | null
   project?: number | null
 }
 

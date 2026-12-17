@@ -22,8 +22,8 @@ def export_project_data(project):
 
     px_component_definitions = PxComponentDefinition.objects.filter(project=project)
     px_component = PxComponent.objects.filter(node__in=px_nodes)
-    px_key_definition = PxKeyDefinition.objects.filter(owner=project.user)
-    px_key_assignment = PxKeyAssignment.objects.filter(owner=project.user)
+    px_key_definition = PxKeyDefinition.objects.filter(created_by=project.user)
+    px_key_assignment = PxKeyAssignment.objects.filter(created_by=project.user)
     px_lock_definition = PxLockDefinition.objects.filter(created_by=project.user)
 
     return {
@@ -50,7 +50,7 @@ def import_project_data(project, payload, user):
         lambda d: PxNode.objects.create(
             name=d["name"],
             description=d["description"],
-            owner=user,
+            created_by=user,
             project=project,
         ),
     )
@@ -60,7 +60,7 @@ def import_project_data(project, payload, user):
         lambda d: PxComponentDefinition.objects.create(
             name=d["name"],
             type=d["type"],
-            owner=user,
+            created_by=user,
             project=project,
         ),
     )
@@ -71,7 +71,7 @@ def import_project_data(project, payload, user):
             node=nodes_map[d["node"]],
             definition=component_definitions_map[d["definition"]],
             value=d["value"],
-            owner=user,
+            created_by=user,
         ),
     )
 
@@ -81,7 +81,7 @@ def import_project_data(project, payload, user):
         old_id = d["id"]
 
         definition, _created = PxKeyDefinition.objects.get_or_create(
-            owner=user,
+            created_by=user,
             name=d["name"],
             defaults={
                 "key_type": d["key_type"],
@@ -99,7 +99,7 @@ def import_project_data(project, payload, user):
             count=d["count"],
             node=nodes_map[d["node"]],
             definition=key_definitions_map[d["definition"]],
-            owner=user,
+            created_by=user,
         ),
     )
 

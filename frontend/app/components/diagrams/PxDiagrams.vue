@@ -81,7 +81,7 @@ const dummyNode: PxNode = {
   charts: [],
   created_at: '',
   updated_at: '',
-  owner: null,
+  created_by: null,
 }
 
 function getNodeFromName(name: string | null) {
