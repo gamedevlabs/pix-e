@@ -16,7 +16,7 @@ export function usePxChartSettings(chartId: string) {
   async function loadChartSettingsForUser() {
     await fetchAll()
     const found = items.value.find(
-      (item) => item.px_chart === chartId && item.owner === user.value?.id,
+      (item) => item.px_chart === chartId && item.created_by === user.value?.id,
     )
     if (!found) {
       const newSettingsId = await createItem(defaultSettings)

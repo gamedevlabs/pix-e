@@ -35,13 +35,13 @@ class MovieProjectView(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated, IsOwner]
 
     def get_queryset(self):
-        data = MovieProject.objects.filter(owner=self.request.user).order_by(
+        data = MovieProject.objects.filter(created_by=self.request.user).order_by(
             "created_at"
         )
         return data
 
     def create(self, request, *args, **kwargs):
-        request.data["owner"] = self.request.user.id
+        request.data["created_by"] = self.request.user.id
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         self.perform_create(serializer)

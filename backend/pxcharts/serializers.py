@@ -19,11 +19,11 @@ class PxChartSerializer(serializers.ModelSerializer):
             "description",
             "project",
             "associatedNode",
-            "owner",
+            "created_by",
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["owner", "project", "created_at", "updated_at"]
+        read_only_fields = ["created_by", "project", "created_at", "updated_at"]
 
     def update(self, instance, validated_data):
         if "id" in validated_data and validated_data["id"] != instance.id:
@@ -56,11 +56,11 @@ class PxChartContainerSerializer(serializers.ModelSerializer):
             "id",
             "name",
             "content",
-            "owner",
+            "created_by",
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["owner", "created_at", "updated_at"]
+        read_only_fields = ["created_by", "created_at", "updated_at"]
 
     def update(self, instance, validated_data):
         if "id" in validated_data and validated_data["id"] != instance.id:
@@ -81,11 +81,11 @@ class PxChartContainerDetailSerializer(serializers.ModelSerializer):
             "content",
             "layout",
             "px_chart",
-            "owner",
+            "created_by",
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["owner", "created_at", "updated_at", "px_chart"]
+        read_only_fields = ["created_by", "created_at", "updated_at", "px_chart"]
 
     # Ensures that whenever a container is created, an associated layout is created
     def create(self, validated_data):
@@ -122,7 +122,7 @@ class PxLockAssignmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = PxLockAssignment
         fields = "__all__"
-        read_only_fields = ["owner", "created_at", "updated_at"]
+        read_only_fields = ["created_by", "created_at", "updated_at"]
 
     def validate(self, data):
         chart_id = self.context["view"].kwargs.get("px_chart_pk")
@@ -197,11 +197,11 @@ class PxChartDetailSerializer(serializers.ModelSerializer):
             "associated_node_id",
             "containers",
             "edges",
-            "owner",
+            "created_by",
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["owner", "project", "created_at", "updated_at"]
+        read_only_fields = ["created_by", "project", "created_at", "updated_at"]
 
     def update(self, instance, validated_data):
         if "id" in validated_data and validated_data["id"] != instance.id:
@@ -224,7 +224,7 @@ class PxChartPathSettingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = PxChartPathSettings
         fields = "__all__"
-        read_only_fields = ["owner", "created_at", "updated_at"]
+        read_only_fields = ["created_by", "created_at", "updated_at"]
 
     def update(self, instance, validated_data):
         if "id" in validated_data and validated_data["id"] != instance.id:

@@ -22,7 +22,7 @@ class PxChart(models.Model):
         related_name="pxcharts",
     )
 
-    owner = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -46,7 +46,7 @@ class PxChartContainer(models.Model):
         PxNode, on_delete=models.SET_NULL, null=True, blank=True
     )
 
-    owner = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -97,7 +97,7 @@ class PxChartEdge(models.Model):
         PxChart, on_delete=models.CASCADE, related_name="edges"
     )
 
-    owner = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -128,12 +128,12 @@ class PxLockAssignment(models.Model):
         PxChart, on_delete=models.CASCADE, related_name="locks"
     )
 
-    owner = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        unique_together = ["owner", "id"]
+        unique_together = ["created_by", "id"]
 
     def __str__(self):
         return f"{self.count}x Lock {self.definition.name} on {self.edge}"
@@ -150,12 +150,12 @@ class PxChartPathSettings(models.Model):
     ignore_consumable_keys = models.BooleanField()
     show_soft_locks = models.BooleanField()
 
-    owner = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        unique_together = ["owner", "id"]
+        unique_together = ["created_by", "id"]
 
     def __str__(self):
         return f"Uses Locks: {self.use_locks}, \

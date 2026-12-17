@@ -130,7 +130,7 @@ class Command(BaseCommand):
         """Clear existing data for the user/project"""
         self.stdout.write(self.style.WARNING("\nClearing existing data..."))
 
-        # Models with owner field
+        # Models with created_by field
         models_with_owner = [
             (PxChartEdge, "chart edges"),
             (PxChartContainer, "chart containers"),
@@ -141,7 +141,7 @@ class Command(BaseCommand):
         ]
 
         node_filters = {"created_by": user}
-        chart_filters = {"owner": user}
+        chart_filters = {"created_by": user}
         definition_filters = {"created_by": user}
         if project:
             node_filters["project"] = project
@@ -155,14 +155,14 @@ class Command(BaseCommand):
         charts = PxChart.objects.filter(**chart_filters)
         # Clear chart edges first
         for model, name in [models_with_owner[0]]:
-            count = model.objects.filter(owner=user, px_chart__in=charts).count()
+            count = model.objects.filter(created_by=user, px_chart__in=charts).count()
             if count > 0:
                 self.stdout.write(f"  Deleting {count} {name}...")
                 if not dry_run:
-                    model.objects.filter(owner=user, px_chart__in=charts).delete()
+                    model.objects.filter(created_by=user, px_chart__in=charts).delete()
 
         # Clear chart container layouts (through their containers)
-        containers = PxChartContainer.objects.filter(owner=user, px_chart__in=charts)
+        containers = PxChartContainer.objects.filter(created_by=user, px_chart__in=charts)
         layout_count = PxChartContainerLayout.objects.filter(
             container__in=containers
         ).count()
@@ -325,7 +325,7 @@ class Command(BaseCommand):
                 name=chart_data["name"],
                 description=chart_data.get("description", ""),
                 associatedNode=associated_node,
-                owner=user,
+                created_by=user,
                 project=project,
             )
             if not dry_run:
@@ -376,13 +376,13 @@ class Command(BaseCommand):
             chart_id = uuid.UUID(container_data["px_chart"])
 
             if not dry_run:
-                chart = PxChart.objects.get(id=chart_id, owner=user)
+                chart = PxChart.objects.get(id=chart_id, created_by=user)
                 content = None
                 if container_data.get("content"):
                     content_id = uuid.UUID(container_data["content"])
                     content = PxNode.objects.get(id=content_id, created_by=user)
             else:
-                chart = PxChart(id=chart_id, owner=user)
+                chart = PxChart(id=chart_id, created_by=user)
                 content = None
                 if container_data.get("content"):
                     content_id = uuid.UUID(container_data["content"])
@@ -393,7 +393,7 @@ class Command(BaseCommand):
                 px_chart=chart,
                 name=container_data["name"],
                 content=content,
-                owner=user,
+                created_by=user,
             )
             if not dry_run:
                 container.save()
@@ -411,7 +411,7 @@ class Command(BaseCommand):
             container_id = uuid.UUID(layout_data["container"])
 
             if not dry_run:
-                container = PxChartContainer.objects.get(id=container_id, owner=user)
+                container = PxChartContainer.objects.get(id=container_id, created_by=user)
                 # Use update_or_create since it's a OneToOneField
                 layout, created = PxChartContainerLayout.objects.update_or_create(
                     container=container,
@@ -439,13 +439,13 @@ class Command(BaseCommand):
             target_id = uuid.UUID(edge_data["target"])
 
             if not dry_run:
-                chart = PxChart.objects.get(id=chart_id, owner=user)
-                source = PxChartContainer.objects.get(id=source_id, owner=user)
-                target = PxChartContainer.objects.get(id=target_id, owner=user)
+                chart = PxChart.objects.get(id=chart_id, created_by=user)
+                source = PxChartContainer.objects.get(id=source_id, created_by=user)
+                target = PxChartContainer.objects.get(id=target_id, created_by=user)
             else:
-                chart = PxChart(id=chart_id, owner=user)
-                source = PxChartContainer(id=source_id, owner=user)
-                target = PxChartContainer(id=target_id, owner=user)
+                chart = PxChart(id=chart_id, created_by=user)
+                source = PxChartContainer(id=source_id, created_by=user)
+                target = PxChartContainer(id=target_id, created_by=user)
 
             edge = PxChartEdge(
                 id=edge_id,
@@ -454,7 +454,7 @@ class Command(BaseCommand):
                 sourceHandle=edge_data.get("sourceHandle", ""),
                 target=target,
                 targetHandle=edge_data.get("targetHandle", ""),
-                owner=user,
+                created_by=user,
             )
             if not dry_run:
                 edge.save()

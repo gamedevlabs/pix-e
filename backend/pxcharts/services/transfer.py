@@ -49,7 +49,7 @@ def import_project_data(project, payload, user, node_map, lock_definition_map):
             description=d["description"],
             associatedNode=node_map.get(d["associatedNode"]),
             project=project,
-            owner=user,
+            created_by=user,
         ),
     )
 
@@ -59,7 +59,7 @@ def import_project_data(project, payload, user, node_map, lock_definition_map):
             name=d["name"],
             px_chart=chart_map[d["px_chart"]],
             content=node_map[d["content"]],
-            owner=user,
+            created_by=user,
         ),
     )
 
@@ -90,7 +90,7 @@ def import_project_data(project, payload, user, node_map, lock_definition_map):
             source=container_map[d["source"]],
             target=container_map[d["target"]],
             px_chart=chart_map[d["px_chart"]],
-            owner=user,
+            created_by=user,
         ),
     )
 
@@ -101,7 +101,7 @@ def import_project_data(project, payload, user, node_map, lock_definition_map):
             definition=lock_definition_map[d["definition"]],
             edge=edge_map[d["edge"]],
             px_chart=chart_map[d["px_chart"]],
-            owner=user,
+            created_by=user,
         ),
     )
 

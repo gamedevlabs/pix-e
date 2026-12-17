@@ -149,8 +149,8 @@ class Command(BaseCommand):
             except UserModel.DoesNotExist:
                 raise CommandError(f"User {user_id} not found")
 
-        if chart.owner:
-            return chart.owner
+        if chart.created_by:
+            return chart.created_by
 
         return UserModel.objects.first()
 

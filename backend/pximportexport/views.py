@@ -35,12 +35,12 @@ class ExportDataView(APIView):
         pxcomponents = PxComponent.objects.filter(created_by=user)
         pxcomponentdefinitions = PxComponentDefinition.objects.filter(created_by=user)
 
-        pxcharts = PxChart.objects.filter(owner=user)
-        pxchartcontainers = PxChartContainer.objects.filter(owner=user)
+        pxcharts = PxChart.objects.filter(created_by=user)
+        pxchartcontainers = PxChartContainer.objects.filter(created_by=user)
         pxchartcontainerlayouts = PxChartContainerLayout.objects.filter(
             container__in=pxchartcontainers
         )
-        pxchartedges = PxChartEdge.objects.filter(owner=user)
+        pxchartedges = PxChartEdge.objects.filter(created_by=user)
 
         data = {
             "pxnodes": PxNodeSerializer(pxnodes, many=True).data,
@@ -116,7 +116,7 @@ class ImportDataView(APIView):
             new_id = uuid.uuid4()
             obj, created = PxChart.objects.update_or_create(
                 id=new_id,
-                owner=user,
+                created_by=user,
                 associatedNode_id=total_id_map[old_node_id],
                 defaults={
                     k: v
@@ -133,7 +133,7 @@ class ImportDataView(APIView):
             new_id = uuid.uuid4()
             obj, created = PxChartContainer.objects.update_or_create(
                 id=new_id,
-                owner=user,
+                created_by=user,
                 content_id=total_id_map.get(old_node_id),
                 px_chart_id=total_id_map[old_px_chart_id],
                 defaults={
@@ -166,7 +166,7 @@ class ImportDataView(APIView):
             new_id = uuid.uuid4()
             obj, created = PxChartEdge.objects.update_or_create(
                 id=new_id,
-                owner=user,
+                created_by=user,
                 px_chart_id=total_id_map[old_px_chart_id],
                 source_id=total_id_map[old_source_id],
                 target_id=total_id_map[old_target_id],

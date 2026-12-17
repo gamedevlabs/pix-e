@@ -52,7 +52,7 @@ interface PxChart extends NamedEntity {
   associatedNode?: string | null
   containers: PxChartContainer[]
   edges: PxChartEdge[]
-  owner?: number | null
+  created_by?: number | null
   created_at: string
   updated_at: string
   project?: number | null
@@ -65,7 +65,7 @@ interface PxChartContainer {
   type: PxContainerContentType
   layout: PxChartContainerLayout
   px_chart: string
-  owner: number | null
+  created_by: number | null
   created_at: string
   updated_at: string
 }
@@ -88,7 +88,7 @@ interface PxChartEdge {
   bidirectional: boolean
   created_at: string
   updated_at: string
-  owner: number | null
+  created_by: number | null
 }
 
 interface PxChartSettings {
@@ -99,5 +99,5 @@ interface PxChartSettings {
   show_soft_locks: boolean
   created_at: string
   updated_at: string
-  owner: number | null
+  created_by: number | null
 }

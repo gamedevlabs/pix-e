@@ -30,7 +30,7 @@ class PxChartViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         project = get_current_project(self.request.user)
-        queryset = PxChart.objects.filter(owner=self.request.user)
+        queryset = PxChart.objects.filter(created_by=self.request.user)
         if project:
             queryset = queryset.filter(project=project)
         else:
@@ -46,7 +46,7 @@ class PxChartViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         project = get_current_project(self.request.user)
-        serializer.save(id=uuid.uuid4(), owner=self.request.user, project=project)
+        serializer.save(id=uuid.uuid4(), created_by=self.request.user, project=project)
 
 
 class PxChartContainerViewSet(viewsets.ModelViewSet):
@@ -67,8 +67,8 @@ class PxChartContainerViewSet(viewsets.ModelViewSet):
         project = get_current_project(self.request.user)
         queryset = PxChartContainer.objects.filter(
             px_chart_id=self.kwargs["px_chart_pk"],
-            px_chart__owner=self.request.user,
-            owner=self.request.user,
+            px_chart__created_by=self.request.user,
+            created_by=self.request.user,
         )
         if project:
             queryset = queryset.filter(px_chart__project=project)
@@ -80,13 +80,13 @@ class PxChartContainerViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         project = get_current_project(self.request.user)
-        chart_filters = {"id": self.kwargs["px_chart_pk"], "owner": self.request.user}
+        chart_filters = {"id": self.kwargs["px_chart_pk"], "created_by": self.request.user}
         if project:
             chart_filters["project"] = project
         else:
             chart_filters["project__isnull"] = True
         chart = get_object_or_404(PxChart, **chart_filters)
-        serializer.save(id=uuid.uuid4(), px_chart=chart, owner=self.request.user)
+        serializer.save(id=uuid.uuid4(), px_chart=chart, created_by=self.request.user)
 
 
 class PxChartEdgeViewSet(viewsets.ModelViewSet):
@@ -99,8 +99,8 @@ class PxChartEdgeViewSet(viewsets.ModelViewSet):
         chart_id = self.kwargs["px_chart_pk"]
         queryset = PxChartEdge.objects.filter(
             px_chart_id=chart_id,
-            px_chart__owner=self.request.user,
-            owner=self.request.user,
+            px_chart__created_by=self.request.user,
+            created_by=self.request.user,
         )
         if project:
             queryset = queryset.filter(px_chart__project=project)
@@ -112,13 +112,13 @@ class PxChartEdgeViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         project = get_current_project(self.request.user)
-        chart_filters = {"id": self.kwargs["px_chart_pk"], "owner": self.request.user}
+        chart_filters = {"id": self.kwargs["px_chart_pk"], "created_by": self.request.user}
         if project:
             chart_filters["project"] = project
         else:
             chart_filters["project__isnull"] = True
         chart = get_object_or_404(PxChart, **chart_filters)
-        serializer.save(id=uuid.uuid4(), px_chart=chart, owner=self.request.user)
+        serializer.save(id=uuid.uuid4(), px_chart=chart, created_by=self.request.user)
 
 
 class PxLockAssignmentViewSet(viewsets.ModelViewSet):
@@ -130,14 +130,14 @@ class PxLockAssignmentViewSet(viewsets.ModelViewSet):
             chart_id = self.kwargs["px_chart_pk"]
             return PxLockAssignment.objects.filter(
                 px_chart_id=chart_id,
-                px_chart__owner=self.request.user,
-                owner=self.request.user,
+                px_chart__created_by=self.request.user,
+                created_by=self.request.user,
             )
         return PxLockAssignment.objects.order_by("created_at")
 
     def perform_create(self, serializer):
         chart_id = self.kwargs["px_chart_pk"]
-        serializer.save(id=uuid.uuid4(), px_chart_id=chart_id, owner=self.request.user)
+        serializer.save(id=uuid.uuid4(), px_chart_id=chart_id, created_by=self.request.user)
 
 
 class PxChartPathSettingsViewSet(viewsets.ModelViewSet):
@@ -149,11 +149,11 @@ class PxChartPathSettingsViewSet(viewsets.ModelViewSet):
             chart_id = self.kwargs["px_chart_pk"]
             return PxChartPathSettings.objects.filter(
                 px_chart_id=chart_id,
-                px_chart__owner=self.request.user,
-                owner=self.request.user,
+                px_chart__created_by=self.request.user,
+                created_by=self.request.user,
             )
         return PxChartPathSettings.objects.order_by("created_at")
 
     def perform_create(self, serializer):
         chart_id = self.kwargs["px_chart_pk"]
-        serializer.save(id=uuid.uuid4(), px_chart_id=chart_id, owner=self.request.user)
+        serializer.save(id=uuid.uuid4(), px_chart_id=chart_id, created_by=self.request.user)

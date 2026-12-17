@@ -153,7 +153,7 @@ def _clone_charts(
             description=chart.description,
             project=new_project,
             associatedNode=new_associated_node,
-            owner=user,
+            created_by=user,
         )
 
         container_map: dict[str, PxChartContainer] = {}
@@ -166,7 +166,7 @@ def _clone_charts(
                 px_chart=new_chart,
                 name=container.name,
                 content=new_content,
-                owner=user,
+                created_by=user,
             )
             container_map[str(container.id)] = new_container
             _clone_container_layout(container, new_container)
@@ -181,7 +181,7 @@ def _clone_charts(
                 sourceHandle=edge.sourceHandle,
                 target=new_target,
                 targetHandle=edge.targetHandle,
-                owner=user,
+                created_by=user,
             )
 
 

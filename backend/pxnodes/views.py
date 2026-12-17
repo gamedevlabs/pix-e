@@ -141,7 +141,7 @@ class StructuralMemoryGenerateView(APIView):
             project = get_current_project(request.user)
 
             # Verify user owns these charts
-            chart_filters = {"id__in": chart_ids, "owner": request.user}
+            chart_filters = {"id__in": chart_ids, "created_by": request.user}
             if project:
                 chart_filters["project"] = project
             else:
@@ -297,7 +297,7 @@ class ContextArtifactsPrecomputeView(APIView):
             )
 
         project = get_current_project(request.user)
-        chart_filters = {"id": chart_id, "owner": request.user}
+        chart_filters = {"id": chart_id, "created_by": request.user}
         if project:
             chart_filters["project"] = project
         else:
@@ -480,7 +480,7 @@ class ContextArtifactsResetView(APIView):
             )
 
         project = get_current_project(request.user)
-        chart_filters = {"id": chart_id, "owner": request.user}
+        chart_filters = {"id": chart_id, "created_by": request.user}
         if project:
             chart_filters["project"] = project
         else:
@@ -587,7 +587,7 @@ class CoherenceEvaluateView(APIView):
 
             # Verify user owns the chart
             try:
-                chart_filters = {"id": chart_id, "owner": request.user}
+                chart_filters = {"id": chart_id, "created_by": request.user}
                 if project:
                     chart_filters["project"] = project
                 else:
@@ -803,7 +803,7 @@ class StrategyEvaluateView(APIView):
 
             # Verify user owns the chart
             try:
-                chart_filters = {"id": chart_id, "owner": request.user}
+                chart_filters = {"id": chart_id, "created_by": request.user}
                 if project:
                     chart_filters["project"] = project
                 else:
@@ -999,7 +999,7 @@ class StrategyCompareView(APIView):
 
             # Verify user owns the chart
             try:
-                chart_filters = {"id": chart_id, "owner": request.user}
+                chart_filters = {"id": chart_id, "created_by": request.user}
                 if project:
                     chart_filters["project"] = project
                 else:
@@ -1164,7 +1164,7 @@ class ContextBuildView(APIView):
 
             # Verify user owns the chart
             try:
-                chart_filters = {"id": chart_id, "owner": request.user}
+                chart_filters = {"id": chart_id, "created_by": request.user}
                 if project:
                     chart_filters["project"] = project
                 else:

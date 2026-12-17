@@ -5,7 +5,7 @@ from django.db import models
 
 class MovieProject(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    owner = models.ForeignKey(
+    created_by = models.ForeignKey(
         "auth.User", on_delete=models.CASCADE, related_name="assets_metadata"
     )
 
