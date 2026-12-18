@@ -35,3 +35,39 @@ class Project(models.Model):
 
     def __str__(self) -> str:
         return f"{self.owner.username}'s project: {self.name or 'Untitled'}"
+
+
+class ProjectRole(models.TextChoices):
+    ADMIN = "admin", "Admin"
+    MEMBER = "member", "Member"
+    GUEST = "guest", "Guest"
+
+
+class ProjectMembership(models.Model):
+    """
+    Links a user to a project with a specific role.
+    """
+
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="project_memberships"
+    )
+    project = models.ForeignKey(
+        Project, on_delete=models.CASCADE, related_name="memberships"
+    )
+    role = models.CharField(
+        max_length=20, choices=ProjectRole.choices, default=ProjectRole.MEMBER
+    )
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "projects_membership"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "project"],
+                name="one_membership_per_user_per_project",
+            )
+        ]
+        ordering = ["-joined_at"]
+
+    def __str__(self) -> str:
+        return f"{self.user.username} ({self.role}) in {self.project.name or 'Untitled'}"

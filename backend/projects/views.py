@@ -20,6 +20,7 @@ from .serializers import (
     ProjectTransferSerializer,
 )
 from .services.import_project import import_project_data
+from .services.membership import create_owner_membership
 from .utils import get_current_project
 
 
@@ -38,10 +39,12 @@ class ProjectViewSet(ModelViewSet):
         is_current = bool(serializer.validated_data.get("is_current"))
         if is_current:
             Project.objects.filter(owner=user, is_current=True).update(is_current=False)
+            serializer.save(owner=user, is_current=True, name=name)
         elif not Project.objects.filter(owner=user, is_current=True).exists():
             serializer.save(owner=user, is_current=True, name=name)
-            return
-        serializer.save(owner=user, name=name)
+        else:
+            serializer.save(owner=user, name=name)
+        create_owner_membership(serializer.instance)
 
     @action(detail=False, methods=["get"])
     def current(self, request: Request) -> Response:

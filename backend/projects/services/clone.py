@@ -9,6 +9,7 @@ from django.contrib.auth.models import User
 from game_concept.models import GameConcept
 from pillars.models import Pillar
 from projects.models import Project
+from projects.services.membership import create_owner_membership
 from pxcharts.models import (
     PxChart,
     PxChartContainer,
@@ -34,6 +35,7 @@ def clone_project(
         description=source_project.description,
         is_current=False,
     )
+    create_owner_membership(new_project)
 
     def_map: dict[str, PxComponentDefinition] = {}
     node_map: dict[str, PxNode] = {}

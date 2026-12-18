@@ -2,6 +2,7 @@ from rest_framework.exceptions import ValidationError
 
 from projects.models import Project
 from projects.serializers import ProjectTransferSerializer
+from projects.services.membership import create_owner_membership
 from pxcharts.services.transfer import import_project_data as import_chart_data
 from pxnodes.services.transfer import import_project_data as import_node_data
 
@@ -27,6 +28,7 @@ def import_project_data(payload, owner):
     serializer.is_valid(raise_exception=True)
 
     project = serializer.save(owner=owner)
+    create_owner_membership(project)
 
     node_map, lock_definitions_map = import_node_data(project, payload, owner)
     import_chart_data(project, payload, owner, node_map, lock_definitions_map)
