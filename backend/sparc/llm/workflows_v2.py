@@ -453,7 +453,7 @@ class SPARCRouterWorkflow:
             # Fetch pillars asynchronously
             @sync_to_async
             def get_user_pillars(user_obj):
-                qs = Pillar.objects.filter(user=user_obj)
+                qs = Pillar.objects.filter(created_by=user_obj)
                 if project_id:
                     qs = qs.filter(project_id=project_id)
                 return list(qs)

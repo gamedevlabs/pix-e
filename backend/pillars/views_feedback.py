@@ -579,7 +579,7 @@ class LLMFeedbackView(ViewSet):
             project = get_current_project(user)
 
             pillar = Pillar.objects.create(
-                user=user,
+                created_by=user,
                 name=name,
                 description=description,
                 project=project,

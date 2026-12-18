@@ -17,7 +17,7 @@ class GameConceptSerializer(serializers.ModelSerializer):
     Includes all fields and read-only computed fields.
     """
 
-    user: serializers.StringRelatedField = serializers.StringRelatedField(
+    created_by: serializers.StringRelatedField = serializers.StringRelatedField(
         read_only=True
     )
     last_sparc_evaluation_id: serializers.PrimaryKeyRelatedField = (
@@ -30,7 +30,7 @@ class GameConceptSerializer(serializers.ModelSerializer):
         model = GameConcept
         fields = [
             "id",
-            "user",
+            "created_by",
             "project",
             "content",
             "is_current",
@@ -38,7 +38,7 @@ class GameConceptSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["id", "user", "project", "created_at", "updated_at"]
+        read_only_fields = ["id", "created_by", "project", "created_at", "updated_at"]
 
 
 class GameConceptListSerializer(serializers.ModelSerializer):
@@ -48,7 +48,7 @@ class GameConceptListSerializer(serializers.ModelSerializer):
     Shows preview of content instead of full text.
     """
 
-    user: serializers.StringRelatedField = serializers.StringRelatedField(
+    created_by: serializers.StringRelatedField = serializers.StringRelatedField(
         read_only=True
     )
     content_preview: serializers.SerializerMethodField = (
@@ -59,14 +59,14 @@ class GameConceptListSerializer(serializers.ModelSerializer):
         model = GameConcept
         fields = [
             "id",
-            "user",
+            "created_by",
             "project",
             "content_preview",
             "is_current",
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["id", "user", "project", "created_at", "updated_at"]
+        read_only_fields = ["id", "created_by", "project", "created_at", "updated_at"]
 
     def get_content_preview(self, obj: GameConcept) -> str:
         """Return preview of content (first 100 characters)."""
@@ -104,5 +104,5 @@ class GameConceptCreateSerializer(serializers.ModelSerializer):
 
         # Create new current concept
         return GameConcept.objects.create(
-            user=user, project=project, is_current=True, **validated_data
+            created_by=user, project=project, is_current=True, **validated_data
         )

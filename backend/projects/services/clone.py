@@ -44,7 +44,7 @@ def clone_project(
         )
         for concept in concepts:
             GameConcept.objects.create(
-                user=user,
+                created_by=user,
                 project=new_project,
                 content=concept.content,
                 is_current=concept.is_current,
@@ -55,7 +55,7 @@ def clone_project(
         pillars = Pillar.objects.filter(project=source_project)
         for pillar in pillars:
             Pillar.objects.create(
-                user=user,
+                created_by=user,
                 project=new_project,
                 name=pillar.name,
                 description=pillar.description,

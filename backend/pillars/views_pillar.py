@@ -34,7 +34,7 @@ class PillarViewSet(ModelViewSet):
 
     def perform_create(self, serializer: BaseSerializer[Any]) -> None:
         user = cast(User, self.request.user)
-        serializer.save(user=user, project=get_current_project(user))
+        serializer.save(created_by=user, project=get_current_project(user))
 
 
 class PillarFeedbackView(ViewSet):

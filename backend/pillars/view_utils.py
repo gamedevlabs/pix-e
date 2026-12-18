@@ -16,7 +16,7 @@ from projects.utils import get_current_project
 
 def get_project_pillars(user: User) -> QuerySet[Pillar]:
     project = get_current_project(user)
-    queryset = Pillar.objects.filter(user=user)
+    queryset = Pillar.objects.filter(created_by=user)
     if project:
         return queryset.filter(project=project)
     return queryset.filter(project__isnull=True)

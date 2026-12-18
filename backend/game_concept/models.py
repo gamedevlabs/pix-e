@@ -16,7 +16,7 @@ class GameConcept(models.Model):
     is marked as current at any given time.
     """
 
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    created_by = models.ForeignKey(User, on_delete=models.CASCADE)
     project = models.ForeignKey(
         Project,
         on_delete=models.CASCADE,
@@ -49,4 +49,4 @@ class GameConcept(models.Model):
     def __str__(self) -> str:
         """Return string representation of the game concept."""
         preview = self.content[:50] + "..." if len(self.content) > 50 else self.content
-        return f"{self.user.username}'s concept: {preview}"
+        return f"{self.created_by.username}'s concept: {preview}"

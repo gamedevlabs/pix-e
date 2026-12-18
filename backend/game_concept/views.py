@@ -34,7 +34,7 @@ class GameConceptViewSet(ModelViewSet):
         user = cast(User, self.request.user)
         project = get_current_project(user)
         if project:
-            return GameConcept.objects.filter(user=user, project=project)
+            return GameConcept.objects.filter(created_by=user, project=project)
         return GameConcept.objects.none()
 
     def get_serializer_class(self) -> Type[Serializer[Any]]:
@@ -101,7 +101,7 @@ class GameConceptViewSet(ModelViewSet):
 
         # Create new current concept
         concept = GameConcept.objects.create(
-            user=user, project=project, content=content, is_current=True
+            created_by=user, project=project, content=content, is_current=True
         )
 
         serializer = GameConceptSerializer(concept)
@@ -123,7 +123,7 @@ class GameConceptViewSet(ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         try:
-            concept = GameConcept.objects.get(pk=pk, user=user, project=project)
+            concept = GameConcept.objects.get(pk=pk, created_by=user, project=project)
         except GameConcept.DoesNotExist:
             return Response(
                 {"error": "Game concept not found"},

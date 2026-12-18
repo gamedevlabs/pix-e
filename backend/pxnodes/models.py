@@ -20,9 +20,6 @@ class PxNode(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    class Meta:
-        unique_together = ["created_by", "id"]
-
     def __str__(self):
         return self.name
 
@@ -43,9 +40,6 @@ class PxComponentDefinition(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    class Meta:
-        unique_together = ["created_by", "id"]
-
     def __str__(self):
         return f"{self.name} ({self.type})"
 
@@ -64,9 +58,6 @@ class PxComponent(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        unique_together = ["created_by", "id"]
 
     def __str__(self):
         return f"{self.node.name} - {self.definition.name}: ({self.value})"
@@ -403,9 +394,6 @@ class PxKeyDefinition(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    class Meta:
-        unique_together = ["created_by", "id"]
-
     def __str__(self):
         return f"{self.name} ({self.key_type})"
 
@@ -422,9 +410,6 @@ class PxKeyAssignment(models.Model):
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        unique_together = ["created_by", "id"]
 
     def __str__(self):
         return f"{self.node.name} - {self.definition.name}: ({self.count})"
@@ -450,9 +435,6 @@ class PxLockDefinition(models.Model):
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        unique_together = ["created_by", "id"]
 
     def __str__(self):
         return f"{self.name}"

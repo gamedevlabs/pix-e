@@ -132,9 +132,6 @@ class PxLockAssignment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    class Meta:
-        unique_together = ["created_by", "id"]
-
     def __str__(self):
         return f"{self.count}x Lock {self.definition.name} on {self.edge}"
 

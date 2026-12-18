@@ -2,7 +2,7 @@ from django.db import models
 
 
 class Pillar(models.Model):
-    user = models.ForeignKey(
+    created_by = models.ForeignKey(
         "auth.User", on_delete=models.CASCADE, related_name="pillars"
     )
     project = models.ForeignKey(
@@ -45,7 +45,7 @@ class PillarLLMCall(models.Model):
         ("resolve_contradictions", "Resolve Contradictions"),
     ]
 
-    user = models.ForeignKey(
+    created_by = models.ForeignKey(
         "auth.User",
         on_delete=models.CASCADE,
         related_name="pillar_llm_calls",

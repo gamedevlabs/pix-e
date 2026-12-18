@@ -58,7 +58,7 @@ type SPARCMonolithicResponse = {
 // Game concept
 type GameConcept = {
   id: number
-  user: number
+  created_by: number
   project: number | null
   content: string
   is_current: boolean

@@ -54,7 +54,7 @@ def save_pillar_llm_call(
 
     # Create the record
     llm_call = PillarLLMCall.objects.create(
-        user=user,
+        created_by=user,
         pillar=pillar,
         operation=operation,
         model_id=model_name,
@@ -106,7 +106,7 @@ def save_agent_result_llm_call(
     cost_eur = 0
 
     llm_call = PillarLLMCall.objects.create(
-        user=user,
+        created_by=user,
         pillar=pillar,
         parent_call=parent_call,
         operation=operation,
@@ -159,7 +159,7 @@ def save_execution_result_llm_calls(
 
     # Create the aggregated parent record
     parent_call = PillarLLMCall.objects.create(
-        user=user,
+        created_by=user,
         pillar=None,
         parent_call=None,
         operation="evaluate_all",

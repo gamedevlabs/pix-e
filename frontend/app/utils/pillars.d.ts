@@ -33,7 +33,7 @@ type GameDesign = {
 
 type GameConcept = {
   id: number
-  user: string
+  created_by: string
   project: number | null
   content: string
   is_current: boolean
