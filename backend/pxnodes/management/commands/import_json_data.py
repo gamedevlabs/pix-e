@@ -80,7 +80,7 @@ class Command(BaseCommand):
         project_id = options.get("project_id")
         if project_id:
             try:
-                project = Project.objects.get(id=project_id, user=user)
+                project = Project.objects.get(id=project_id, owner=user)
             except Project.DoesNotExist:
                 raise CommandError(
                     f"Project '{project_id}' not found for user '{username}'"

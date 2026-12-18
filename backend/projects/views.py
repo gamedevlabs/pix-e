@@ -30,18 +30,18 @@ class ProjectViewSet(ModelViewSet):
 
     def get_queryset(self) -> QuerySet[Project]:
         user = cast(User, self.request.user)
-        return Project.objects.filter(user=user).order_by("-updated_at")
+        return Project.objects.filter(owner=user).order_by("-updated_at")
 
     def perform_create(self, serializer: BaseSerializer[Any]) -> None:
         user = cast(User, self.request.user)
         name = serializer.validated_data.get("name") or "Untitled Project"
         is_current = bool(serializer.validated_data.get("is_current"))
         if is_current:
-            Project.objects.filter(user=user, is_current=True).update(is_current=False)
-        elif not Project.objects.filter(user=user, is_current=True).exists():
-            serializer.save(user=user, is_current=True, name=name)
+            Project.objects.filter(owner=user, is_current=True).update(is_current=False)
+        elif not Project.objects.filter(owner=user, is_current=True).exists():
+            serializer.save(owner=user, is_current=True, name=name)
             return
-        serializer.save(user=user, name=name)
+        serializer.save(owner=user, name=name)
 
     @action(detail=False, methods=["get"])
     def current(self, request: Request) -> Response:
@@ -64,14 +64,14 @@ class ProjectViewSet(ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         try:
-            project = Project.objects.get(pk=pk, user=user)
+            project = Project.objects.get(pk=pk, owner=user)
         except Project.DoesNotExist:
             return Response(
                 {"error": "Project not found"},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        Project.objects.filter(user=user, is_current=True).update(is_current=False)
+        Project.objects.filter(owner=user, is_current=True).update(is_current=False)
         project.is_current = True
         project.save(update_fields=["is_current"])
         return Response(ProjectSerializer(project).data)
@@ -81,7 +81,7 @@ class ProjectViewSet(ModelViewSet):
         with transaction.atomic():
             project = import_project_data(
                 payload=request.data,
-                user=request.user,
+                owner=request.user,
             )
 
         return Response(
@@ -111,7 +111,7 @@ class ProjectViewSet(ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         try:
-            source_project = Project.objects.get(pk=pk, user=user)
+            source_project = Project.objects.get(pk=pk, owner=user)
         except Project.DoesNotExist:
             return Response(
                 {"error": "Project not found"},
@@ -126,7 +126,7 @@ class ProjectViewSet(ModelViewSet):
         name = request.data.get("name") or f"{source_project.name} (Copy)"
         new_project = clone_project(
             source_project=source_project,
-            user=user,
+            owner=user,
             name=name,
             include_concept=include_concept,
             include_pillars=include_pillars,

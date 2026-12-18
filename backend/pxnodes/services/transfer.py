@@ -22,9 +22,9 @@ def export_project_data(project):
 
     px_component_definitions = PxComponentDefinition.objects.filter(project=project)
     px_component = PxComponent.objects.filter(node__in=px_nodes)
-    px_key_definition = PxKeyDefinition.objects.filter(created_by=project.user)
-    px_key_assignment = PxKeyAssignment.objects.filter(created_by=project.user)
-    px_lock_definition = PxLockDefinition.objects.filter(created_by=project.user)
+    px_key_definition = PxKeyDefinition.objects.filter(created_by=project.owner)
+    px_key_assignment = PxKeyAssignment.objects.filter(created_by=project.owner)
+    px_lock_definition = PxLockDefinition.objects.filter(created_by=project.owner)
 
     return {
         "px_nodes": PxNodeSerializer(px_nodes, many=True).data,

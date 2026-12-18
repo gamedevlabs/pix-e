@@ -46,7 +46,7 @@ def save_game_concept(
 
     project = get_current_project(user)
     if not project:
-        project = Project.objects.create(user=user, name="Untitled Project")
+        project = Project.objects.create(owner=user, name="Untitled Project")
 
     current = project.game_concepts.filter(is_current=True).first()
     if current and current.content == game_text:
@@ -57,7 +57,7 @@ def save_game_concept(
 
     project.game_concepts.filter(is_current=True).update(is_current=False)
     project.game_concepts.create(
-        user=user,
+        created_by=user,
         content=game_text,
         is_current=True,
         last_sparc_evaluation=evaluation,

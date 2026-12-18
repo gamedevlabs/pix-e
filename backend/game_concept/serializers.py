@@ -95,7 +95,7 @@ class GameConceptCreateSerializer(serializers.ModelSerializer):
         user = self.context["request"].user
         project = get_current_project(user)
         if not project:
-            project = Project.objects.create(user=user, name="Untitled Project")
+            project = Project.objects.create(owner=user, name="Untitled Project")
 
         # Mark all existing concepts as not current
         GameConcept.objects.filter(project=project, is_current=True).update(

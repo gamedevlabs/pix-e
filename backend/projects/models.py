@@ -8,7 +8,7 @@ class Project(models.Model):
     Represents a project that groups a game concept, pillars, charts, and nodes.
     """
 
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="projects")
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="projects")
     name = models.CharField(max_length=255, blank=True, default="")
     description = models.TextField(blank=True, default="")
     is_current = models.BooleanField(
@@ -27,11 +27,11 @@ class Project(models.Model):
         ordering = ["-updated_at"]
         constraints = [
             models.UniqueConstraint(
-                fields=["user"],
+                fields=["owner"],
                 condition=models.Q(is_current=True),
                 name="one_current_project_per_user",
             )
         ]
 
     def __str__(self) -> str:
-        return f"{self.user.username}'s project: {self.name or 'Untitled'}"
+        return f"{self.owner.username}'s project: {self.name or 'Untitled'}"

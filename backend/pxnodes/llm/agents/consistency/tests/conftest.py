@@ -13,9 +13,9 @@ def user(db):
 
 @pytest.fixture
 def project_a(user):
-    return Project.objects.create(user=user, name="Project A")
+    return Project.objects.create(owner=user, name="Project A")
 
 
 @pytest.fixture
 def project_b(user):
-    return Project.objects.create(user=user, name="Project B")
+    return Project.objects.create(owner=user, name="Project B")

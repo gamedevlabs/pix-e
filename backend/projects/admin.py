@@ -7,7 +7,7 @@ from .models import (
 
 @admin.register(Project)
 class ProjectAdmin(admin.ModelAdmin):
-    list_display = ("name", "user", "created_at", "updated_at")
+    list_display = ("name", "owner", "created_at", "updated_at")
     list_filter = ("is_current",)
-    search_fields = ("name", "description", "user__username")
+    search_fields = ("name", "description", "owner__username")
     ordering = ("-updated_at",)

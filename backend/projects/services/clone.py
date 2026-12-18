@@ -21,7 +21,7 @@ from pxnodes.models import PxComponent, PxComponentDefinition, PxNode
 def clone_project(
     *,
     source_project: Project,
-    user: User,
+    owner: User,
     name: str,
     include_concept: bool,
     include_pillars: bool,
@@ -29,7 +29,7 @@ def clone_project(
     include_nodes: bool,
 ) -> Project:
     new_project = Project.objects.create(
-        user=user,
+        owner=owner,
         name=name,
         description=source_project.description,
         is_current=False,
@@ -44,7 +44,7 @@ def clone_project(
         )
         for concept in concepts:
             GameConcept.objects.create(
-                created_by=user,
+                created_by=owner,
                 project=new_project,
                 content=concept.content,
                 is_current=concept.is_current,
@@ -55,7 +55,7 @@ def clone_project(
         pillars = Pillar.objects.filter(project=source_project)
         for pillar in pillars:
             Pillar.objects.create(
-                created_by=user,
+                created_by=owner,
                 project=new_project,
                 name=pillar.name,
                 description=pillar.description,
@@ -65,7 +65,7 @@ def clone_project(
         _clone_nodes(
             source_project=source_project,
             new_project=new_project,
-            user=user,
+            owner=owner,
             def_map=def_map,
             node_map=node_map,
         )
@@ -74,7 +74,7 @@ def clone_project(
         _clone_charts(
             source_project=source_project,
             new_project=new_project,
-            user=user,
+            owner=owner,
             include_nodes=include_nodes,
             node_map=node_map,
         )
@@ -86,7 +86,7 @@ def _clone_nodes(
     *,
     source_project: Project,
     new_project: Project,
-    user: User,
+    owner: User,
     def_map: dict[str, PxComponentDefinition],
     node_map: dict[str, PxNode],
 ) -> None:
@@ -96,7 +96,7 @@ def _clone_nodes(
             id=uuid.uuid4(),
             name=definition.name,
             type=definition.type,
-            created_by=user,
+            created_by=owner,
             project=new_project,
         )
         def_map[str(definition.id)] = new_def
@@ -107,7 +107,7 @@ def _clone_nodes(
             id=uuid.uuid4(),
             name=node.name,
             description=node.description,
-            created_by=user,
+            created_by=owner,
             project=new_project,
         )
         node_map[str(node.id)] = new_node
@@ -120,7 +120,7 @@ def _clone_nodes(
                     id=uuid.uuid4(),
                     name=component.definition.name,
                     type=component.definition.type,
-                    created_by=user,
+                    created_by=owner,
                     project=new_project,
                 )
                 def_map[str(component.definition_id)] = comp_def
@@ -129,7 +129,7 @@ def _clone_nodes(
                 node=new_node,
                 definition=comp_def,
                 value=component.value,
-                created_by=user,
+                created_by=owner,
             )
 
 
@@ -137,7 +137,7 @@ def _clone_charts(
     *,
     source_project: Project,
     new_project: Project,
-    user: User,
+    owner: User,
     include_nodes: bool,
     node_map: dict[str, PxNode],
 ) -> None:
@@ -153,7 +153,7 @@ def _clone_charts(
             description=chart.description,
             project=new_project,
             associatedNode=new_associated_node,
-            created_by=user,
+            created_by=owner,
         )
 
         container_map: dict[str, PxChartContainer] = {}
@@ -166,7 +166,7 @@ def _clone_charts(
                 px_chart=new_chart,
                 name=container.name,
                 content=new_content,
-                created_by=user,
+                created_by=owner,
             )
             container_map[str(container.id)] = new_container
             _clone_container_layout(container, new_container)
@@ -181,7 +181,7 @@ def _clone_charts(
                 sourceHandle=edge.sourceHandle,
                 target=new_target,
                 targetHandle=edge.targetHandle,
-                created_by=user,
+                created_by=owner,
             )
 
 

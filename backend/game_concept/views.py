@@ -91,7 +91,7 @@ class GameConceptViewSet(ModelViewSet):
         project = get_current_project(user)
         if not project:
             project = Project.objects.create(
-                user=user, name="Untitled Project", is_current=True
+                owner=user, name="Untitled Project", is_current=True
             )
 
         # Mark all existing concepts as not current
