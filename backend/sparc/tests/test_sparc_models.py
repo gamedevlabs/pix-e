@@ -1,4 +1,4 @@
-"""Tests for SPARC app."""
+"""Tests for SPARC models."""
 
 from django.test import TestCase
 
