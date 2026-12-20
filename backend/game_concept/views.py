@@ -13,6 +13,7 @@ from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer, Serializer
 from rest_framework.viewsets import ModelViewSet
 
+from projects.permissions import ProjectScopeAccessPermission
 from projects.services.membership import create_owner_membership
 from projects.utils import get_current_project
 
@@ -28,7 +29,7 @@ from .utils import get_current_game_concept
 class GameConceptViewSet(ModelViewSet):
     """ViewSet for managing game concepts."""
 
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, ProjectScopeAccessPermission]
 
     def get_queryset(self) -> QuerySet[GameConcept]:
         """Return concepts for the current user."""

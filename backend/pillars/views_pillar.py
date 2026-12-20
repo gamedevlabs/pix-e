@@ -14,6 +14,7 @@ from helpdesk.session_logging import buffer_backend_session_log
 from llm import LLMOrchestrator
 from llm.types import LLMRequest
 from llm.view_utils import get_model_id
+from projects.permissions import ProjectScopeAccessPermission
 from projects.utils import get_current_project
 
 from .models import Pillar
@@ -26,7 +27,7 @@ logger = logging.getLogger(__name__)
 
 class PillarViewSet(ModelViewSet):
     serializer_class = PillarSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, ProjectScopeAccessPermission]
 
     def get_queryset(self) -> QuerySet[Pillar]:
         user = cast(User, self.request.user)

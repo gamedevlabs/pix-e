@@ -2,6 +2,7 @@ from rest_framework import permissions
 
 from .models import Project, ProjectRole
 from .services.membership import has_role
+from .utils import get_current_project
 
 
 class ProjectAccessPermission(permissions.BasePermission):
@@ -26,6 +27,9 @@ class ProjectScopeAccessPermission(permissions.BasePermission):
 
     Resolves the project from the object via ``project_attr``, a dotted path
     relative to the object (e.g. ``"project"`` or ``"node.project"``).
+
+    Also guards ``create`` (POST) at the view level, since
+    ``has_object_permission`` is never called when there is no existing object.
     """
 
     project_attr: str = "project"
@@ -35,6 +39,16 @@ class ProjectScopeAccessPermission(permissions.BasePermission):
         for part in self.project_attr.split("."):
             target = getattr(target, part)
         return target
+
+    def has_permission(self, request, view):
+        # On create there is no object yet, so has_object_permission never
+        # fires.  Guard unsafe methods against the user's current project.
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        project = get_current_project(request.user)
+        if project is None:
+            return False
+        return has_role(request.user, project, ProjectRole.MEMBER)
 
     def has_object_permission(self, request, view, obj):
         project = self._resolve_project(obj)
@@ -60,6 +74,8 @@ class ProjectScopeAdminPermission(permissions.BasePermission):
 
     Resolves the project from the object via ``project_attr``, a dotted path
     relative to the object (e.g. ``"project"`` or ``"node.project"``).
+
+    Also guards ``create`` (POST) at the view level.
     """
 
     project_attr: str = "project"
@@ -69,6 +85,14 @@ class ProjectScopeAdminPermission(permissions.BasePermission):
         for part in self.project_attr.split("."):
             target = getattr(target, part)
         return target
+
+    def has_permission(self, request, view):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        project = get_current_project(request.user)
+        if project is None:
+            return False
+        return has_role(request.user, project, ProjectRole.ADMIN)
 
     def has_object_permission(self, request, view, obj):
         project = self._resolve_project(obj)

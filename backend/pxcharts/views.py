@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 
+from projects.permissions import ProjectScopeAccessPermission
 from projects.utils import get_current_project
 from pxcharts.models import (
     PxChart,
@@ -12,6 +13,7 @@ from pxcharts.models import (
     PxChartPathSettings,
     PxLockAssignment,
 )
+from pxcharts.permissions import ChartScopedAccessPermission
 from pxcharts.serializers import (
     PxChartContainerDetailSerializer,
     PxChartContainerSerializer,
@@ -25,7 +27,7 @@ from pxcharts.serializers import (
 
 class PxChartViewSet(viewsets.ModelViewSet):
     serializer_class = PxChartSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, ProjectScopeAccessPermission]
 
     def get_queryset(self):
         project = get_current_project(self.request.user)
@@ -50,7 +52,7 @@ class PxChartViewSet(viewsets.ModelViewSet):
 
 class PxChartContainerViewSet(viewsets.ModelViewSet):
     serializer_class = PxChartContainerSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, ChartScopedAccessPermission]
 
     def get_serializer_class(self):
         if (
@@ -91,7 +93,7 @@ class PxChartContainerViewSet(viewsets.ModelViewSet):
 class PxChartEdgeViewSet(viewsets.ModelViewSet):
     queryset = PxChartEdge.objects.all()
     serializer_class = PxChartEdgeSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, ChartScopedAccessPermission]
 
     def get_queryset(self):
         project = get_current_project(self.request.user)
@@ -122,7 +124,7 @@ class PxChartEdgeViewSet(viewsets.ModelViewSet):
 
 class PxLockAssignmentViewSet(viewsets.ModelViewSet):
     serializer_class = PxLockAssignmentSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, ChartScopedAccessPermission]
 
     def get_queryset(self):
         if self.action == "list":
@@ -141,7 +143,7 @@ class PxLockAssignmentViewSet(viewsets.ModelViewSet):
 
 class PxChartPathSettingsViewSet(viewsets.ModelViewSet):
     serializer_class = PxChartPathSettingsSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, ChartScopedAccessPermission]
 
     def get_queryset(self):
         if self.action == "list":
