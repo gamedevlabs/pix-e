@@ -31,7 +31,8 @@ from .models import (
     PxNode,
     StructuralMemoryState,
 )
-from .permissions import IsOwnerPermission
+from .permissions import NodeScopedAccessPermission
+from projects.permissions import ProjectScopeAccessPermission
 from .serializers import (
     PxComponentDefinitionSerializer,
     PxComponentSerializer,
@@ -47,7 +48,7 @@ logger = logging.getLogger(__name__)
 
 class PxNodeViewSet(viewsets.ModelViewSet):
     serializer_class = PxNodeSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, ProjectScopeAccessPermission]
 
     def get_queryset(self):
         project = get_current_project(self.request.user)
@@ -68,7 +69,7 @@ class PxNodeViewSet(viewsets.ModelViewSet):
 
 class PxComponentDefinitionViewSet(viewsets.ModelViewSet):
     serializer_class = PxComponentDefinitionSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, ProjectScopeAccessPermission]
 
     def get_queryset(self):
         project = get_current_project(self.request.user)
@@ -84,7 +85,7 @@ class PxComponentDefinitionViewSet(viewsets.ModelViewSet):
 
 class PxComponentViewSet(viewsets.ModelViewSet):
     serializer_class = PxComponentSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, NodeScopedAccessPermission]
 
     def get_queryset(self):
         project = get_current_project(self.request.user)
@@ -1263,20 +1264,23 @@ class ContextBuildView(APIView):
 
 class PxKeyDefinitionViewSet(viewsets.ModelViewSet):
     serializer_class = PxKeyDefinitionSerializer
-    permission_classes = [IsAuthenticated, IsOwnerPermission]
+    permission_classes = [IsAuthenticated, ProjectScopeAccessPermission]
 
     def get_queryset(self):
-        if self.action == "list":
-            return PxKeyDefinition.objects.filter(created_by=self.request.user)
-        return PxKeyDefinition.objects.order_by("created_at")
+        project = get_current_project(self.request.user)
+        queryset = PxKeyDefinition.objects.all()
+        if project:
+            return queryset.filter(project=project)
+        return queryset.filter(project__isnull=True)
 
     def perform_create(self, serializer):
-        serializer.save(id=uuid.uuid4(), created_by=self.request.user)
+        project = get_current_project(self.request.user)
+        serializer.save(id=uuid.uuid4(), created_by=self.request.user, project=project)
 
 
 class PxKeyAssignmentViewSet(viewsets.ModelViewSet):
     serializer_class = PxKeyAssignmentSerializer
-    permission_classes = [IsAuthenticated, IsOwnerPermission]
+    permission_classes = [IsAuthenticated, NodeScopedAccessPermission]
 
     def get_queryset(self):
         if self.action == "list":
@@ -1289,12 +1293,15 @@ class PxKeyAssignmentViewSet(viewsets.ModelViewSet):
 
 class PxLockDefinitionViewSet(viewsets.ModelViewSet):
     serializer_class = PxLockDefinitionSerializer
-    permission_classes = [IsAuthenticated, IsOwnerPermission]
+    permission_classes = [IsAuthenticated, ProjectScopeAccessPermission]
 
     def get_queryset(self):
-        if self.action == "list":
-            return PxLockDefinition.objects.filter(created_by=self.request.user)
-        return PxLockDefinition.objects.order_by("created_at")
+        project = get_current_project(self.request.user)
+        queryset = PxLockDefinition.objects.all()
+        if project:
+            return queryset.filter(project=project)
+        return queryset.filter(project__isnull=True)
 
     def perform_create(self, serializer):
-        serializer.save(id=uuid.uuid4(), created_by=self.request.user)
+        project = get_current_project(self.request.user)
+        serializer.save(id=uuid.uuid4(), created_by=self.request.user, project=project)

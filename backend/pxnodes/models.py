@@ -10,7 +10,9 @@ class PxNode(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=255)
     description = models.TextField()
-    created_by = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
+    created_by = models.ForeignKey(
+        User, on_delete=models.CASCADE, null=True, blank=True
+    )
     project = models.ForeignKey(
         "projects.Project",
         on_delete=models.CASCADE,
@@ -30,7 +32,9 @@ class PxComponentDefinition(models.Model):
     TYPE_CHOICES = [("number", "Number"), ("string", "String"), ("boolean", "Boolean")]
     name = models.CharField(max_length=255)
     type = models.CharField(max_length=20, choices=TYPE_CHOICES)
-    created_by = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
+    created_by = models.ForeignKey(
+        User, on_delete=models.CASCADE, null=True, blank=True
+    )
     project = models.ForeignKey(
         "projects.Project",
         on_delete=models.CASCADE,
@@ -54,7 +58,9 @@ class PxComponent(models.Model):
     definition = models.ForeignKey("PxComponentDefinition", on_delete=models.CASCADE)
     value = models.JSONField()
 
-    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -177,7 +183,7 @@ class HMEMLayerEmbedding(models.Model):
     child_indices = models.JSONField(
         default=list,
         help_text=(
-            "List of positional indices of child entries " "(for hierarchical routing)"
+            "List of positional indices of child entries (for hierarchical routing)"
         ),
     )
 
@@ -378,7 +384,6 @@ class ArtifactEmbedding(models.Model):
 
 
 class PxKeyDefinition(models.Model):
-
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 
     name = models.CharField(max_length=255)
@@ -390,7 +395,17 @@ class PxKeyDefinition(models.Model):
     fixed = models.BooleanField()
     unique = models.BooleanField()
 
-    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    project = models.ForeignKey(
+        "projects.Project",
+        on_delete=models.CASCADE,
+        related_name="pxkeydefinitions",
+        null=True,
+        blank=True,
+    )
+
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -407,7 +422,9 @@ class PxKeyAssignment(models.Model):
 
     definition = models.ForeignKey("PxKeyDefinition", on_delete=models.CASCADE)
 
-    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -416,7 +433,6 @@ class PxKeyAssignment(models.Model):
 
 
 class PxLockDefinition(models.Model):
-
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 
     name = models.CharField(max_length=255)
@@ -432,7 +448,17 @@ class PxLockDefinition(models.Model):
     unlock_mode = models.CharField(max_length=20, choices=UNLOCK_MODE_CHOICES)
     unlocked_by = models.ManyToManyField(PxKeyDefinition)
 
-    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    project = models.ForeignKey(
+        "projects.Project",
+        on_delete=models.CASCADE,
+        related_name="pxlockdefinitions",
+        null=True,
+        blank=True,
+    )
+
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

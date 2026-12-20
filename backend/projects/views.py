@@ -10,6 +10,8 @@ from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
 from rest_framework.viewsets import ModelViewSet
 
+from .permissions import ProjectAccessPermission
+
 from projects.services.clone import clone_project
 from pxcharts.services.transfer import export_project_data as export_charts
 from pxnodes.services.transfer import export_project_data as export_nodes
@@ -26,7 +28,7 @@ from .utils import get_current_project
 
 # Create your views here.
 class ProjectViewSet(ModelViewSet):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, ProjectAccessPermission]
     serializer_class = ProjectSerializer
 
     def get_queryset(self) -> QuerySet[Project]:
