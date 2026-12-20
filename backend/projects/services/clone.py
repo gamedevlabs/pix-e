@@ -33,7 +33,6 @@ def clone_project(
         owner=owner,
         name=name,
         description=source_project.description,
-        is_current=False,
     )
     create_owner_membership(new_project)
 

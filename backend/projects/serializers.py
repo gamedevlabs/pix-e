@@ -1,9 +1,11 @@
 from rest_framework import serializers
 
-from .models import Project
+from .models import Project, ProjectMembership
 
 
 class ProjectSerializer(serializers.ModelSerializer):
+    is_current = serializers.SerializerMethodField()
+
     class Meta:
         model = Project
         fields = [
@@ -26,6 +28,14 @@ class ProjectSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Each genre must be a string.")
 
         return value
+
+    def get_is_current(self, obj: Project) -> bool:
+        request = self.context.get("request")
+        if not request or not getattr(request, "user", None):
+            return False
+        return ProjectMembership.objects.filter(
+            user=request.user, project=obj, is_current=True
+        ).exists()
 
 
 class ProjectTransferSerializer(serializers.ModelSerializer):

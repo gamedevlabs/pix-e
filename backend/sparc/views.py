@@ -20,6 +20,7 @@ from llm import LLMOrchestrator
 from llm.logfire_config import get_logfire
 from llm.types import LLMRequest, LLMResponse
 from llm.view_utils import get_model_id
+from projects.services.membership import create_owner_membership
 from projects.utils import get_current_project
 
 # Import handlers and workflows to trigger auto-registration
@@ -158,6 +159,7 @@ def save_game_concept(
     project = get_current_project(user)
     if not project:
         project = Project.objects.create(owner=user, name="Untitled Project")
+        create_owner_membership(project, is_current=True)
 
     current = project.game_concepts.filter(is_current=True).first()
     if current and current.content == game_text:

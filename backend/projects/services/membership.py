@@ -14,7 +14,9 @@ _ROLE_RANK: dict[str, int] = {
 }
 
 
-def create_owner_membership(project: Project) -> ProjectMembership:
+def create_owner_membership(
+    project: Project, is_current: bool = False
+) -> ProjectMembership:
     """
     Create the admin membership row for a project owner.
     Should be called immediately after creating a Project.
@@ -23,6 +25,7 @@ def create_owner_membership(project: Project) -> ProjectMembership:
         user=project.owner,
         project=project,
         role=ProjectRole.ADMIN,
+        is_current=is_current,
     )
 
 

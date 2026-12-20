@@ -14,7 +14,7 @@ from projects.services.clone import clone_project
 from pxcharts.services.transfer import export_project_data as export_charts
 from pxnodes.services.transfer import export_project_data as export_nodes
 
-from .models import Project
+from .models import Project, ProjectMembership
 from .serializers import (
     ProjectSerializer,
     ProjectTransferSerializer,
@@ -31,20 +31,30 @@ class ProjectViewSet(ModelViewSet):
 
     def get_queryset(self) -> QuerySet[Project]:
         user = cast(User, self.request.user)
-        return Project.objects.filter(owner=user).order_by("-updated_at")
+        return (
+            Project.objects.filter(memberships__user=user)
+            .distinct()
+            .order_by("-updated_at")
+        )
 
     def perform_create(self, serializer: BaseSerializer[Any]) -> None:
         user = cast(User, self.request.user)
         name = serializer.validated_data.get("name") or "Untitled Project"
-        is_current = bool(serializer.validated_data.get("is_current"))
-        if is_current:
-            Project.objects.filter(owner=user, is_current=True).update(is_current=False)
-            serializer.save(owner=user, is_current=True, name=name)
-        elif not Project.objects.filter(owner=user, is_current=True).exists():
-            serializer.save(owner=user, is_current=True, name=name)
+        raw_current = self.request.data.get("is_current", False)
+        if isinstance(raw_current, str):
+            requested_current = raw_current.lower() not in ("false", "0", "")
         else:
-            serializer.save(owner=user, name=name)
-        create_owner_membership(serializer.instance)
+            requested_current = bool(raw_current)
+        has_current = ProjectMembership.objects.filter(
+            user=user, is_current=True
+        ).exists()
+        make_current = requested_current or not has_current
+        serializer.save(owner=user, name=name)
+        if make_current:
+            ProjectMembership.objects.filter(user=user, is_current=True).update(
+                is_current=False
+            )
+        create_owner_membership(serializer.instance, is_current=make_current)
 
     @action(detail=False, methods=["get"])
     def current(self, request: Request) -> Response:
@@ -55,7 +65,7 @@ class ProjectViewSet(ModelViewSet):
                 {"detail": "No current project found."},
                 status=status.HTTP_404_NOT_FOUND,
             )
-        serializer = ProjectSerializer(project)
+        serializer = ProjectSerializer(project, context={"request": request})
         return Response(serializer.data)
 
     @action(detail=True, methods=["post"], url_path="switch")
@@ -67,17 +77,21 @@ class ProjectViewSet(ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         try:
-            project = Project.objects.get(pk=pk, owner=user)
-        except Project.DoesNotExist:
+            membership = ProjectMembership.objects.get(project_id=pk, user=user)
+        except ProjectMembership.DoesNotExist:
             return Response(
                 {"error": "Project not found"},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        Project.objects.filter(owner=user, is_current=True).update(is_current=False)
-        project.is_current = True
-        project.save(update_fields=["is_current"])
-        return Response(ProjectSerializer(project).data)
+        ProjectMembership.objects.filter(user=user, is_current=True).update(
+            is_current=False
+        )
+        membership.is_current = True
+        membership.save(update_fields=["is_current"])
+        return Response(
+            ProjectSerializer(membership.project, context={"request": request}).data
+        )
 
     @action(detail=False, methods=["post"], url_path="import")
     def import_project(self, request):
@@ -114,7 +128,7 @@ class ProjectViewSet(ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         try:
-            source_project = Project.objects.get(pk=pk, owner=user)
+            source_project = self.get_queryset().get(pk=pk)
         except Project.DoesNotExist:
             return Response(
                 {"error": "Project not found"},
@@ -137,5 +151,6 @@ class ProjectViewSet(ModelViewSet):
             include_nodes=include_nodes,
         )
         return Response(
-            ProjectSerializer(new_project).data, status=status.HTTP_201_CREATED
+            ProjectSerializer(new_project, context={"request": request}).data,
+            status=status.HTTP_201_CREATED,
         )

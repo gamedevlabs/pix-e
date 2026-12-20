@@ -13,6 +13,7 @@ from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer, Serializer
 from rest_framework.viewsets import ModelViewSet
 
+from projects.services.membership import create_owner_membership
 from projects.utils import get_current_project
 
 from .models import GameConcept, Project
@@ -34,7 +35,7 @@ class GameConceptViewSet(ModelViewSet):
         user = cast(User, self.request.user)
         project = get_current_project(user)
         if project:
-            return GameConcept.objects.filter(created_by=user, project=project)
+            return GameConcept.objects.filter(project=project)
         return GameConcept.objects.none()
 
     def get_serializer_class(self) -> Type[Serializer[Any]]:
@@ -90,9 +91,8 @@ class GameConceptViewSet(ModelViewSet):
 
         project = get_current_project(user)
         if not project:
-            project = Project.objects.create(
-                owner=user, name="Untitled Project", is_current=True
-            )
+            project = Project.objects.create(owner=user, name="Untitled Project")
+            create_owner_membership(project, is_current=True)
 
         # Mark all existing concepts as not current
         GameConcept.objects.filter(project=project, is_current=True).update(
@@ -123,7 +123,7 @@ class GameConceptViewSet(ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         try:
-            concept = GameConcept.objects.get(pk=pk, created_by=user, project=project)
+            concept = GameConcept.objects.get(pk=pk, project=project)
         except GameConcept.DoesNotExist:
             return Response(
                 {"error": "Game concept not found"},

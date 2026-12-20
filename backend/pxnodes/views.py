@@ -47,11 +47,11 @@ logger = logging.getLogger(__name__)
 
 class PxNodeViewSet(viewsets.ModelViewSet):
     serializer_class = PxNodeSerializer
-    permission_classes = [IsAuthenticated, IsOwnerPermission]
+    permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         project = get_current_project(self.request.user)
-        queryset = PxNode.objects.filter(created_by=self.request.user)
+        queryset = PxNode.objects.all()
         if project:
             return queryset.filter(project=project)
         return queryset.filter(project__isnull=True)
@@ -68,11 +68,11 @@ class PxNodeViewSet(viewsets.ModelViewSet):
 
 class PxComponentDefinitionViewSet(viewsets.ModelViewSet):
     serializer_class = PxComponentDefinitionSerializer
-    permission_classes = [IsAuthenticated, IsOwnerPermission]
+    permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         project = get_current_project(self.request.user)
-        queryset = PxComponentDefinition.objects.filter(created_by=self.request.user)
+        queryset = PxComponentDefinition.objects.all()
         if project:
             return queryset.filter(project=project)
         return queryset.filter(project__isnull=True)
@@ -84,11 +84,11 @@ class PxComponentDefinitionViewSet(viewsets.ModelViewSet):
 
 class PxComponentViewSet(viewsets.ModelViewSet):
     serializer_class = PxComponentSerializer
-    permission_classes = [IsAuthenticated, IsOwnerPermission]
+    permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
         project = get_current_project(self.request.user)
-        queryset = PxComponent.objects.filter(created_by=self.request.user)
+        queryset = PxComponent.objects.all()
         if project:
             return queryset.filter(node__project=project)
         return queryset.filter(node__project__isnull=True)
@@ -141,7 +141,7 @@ class StructuralMemoryGenerateView(APIView):
             project = get_current_project(request.user)
 
             # Verify user owns these charts
-            chart_filters = {"id__in": chart_ids, "created_by": request.user}
+            chart_filters = {"id__in": chart_ids}
             if project:
                 chart_filters["project"] = project
             else:
@@ -297,7 +297,7 @@ class ContextArtifactsPrecomputeView(APIView):
             )
 
         project = get_current_project(request.user)
-        chart_filters = {"id": chart_id, "created_by": request.user}
+        chart_filters = {"id": chart_id}
         if project:
             chart_filters["project"] = project
         else:
@@ -480,7 +480,7 @@ class ContextArtifactsResetView(APIView):
             )
 
         project = get_current_project(request.user)
-        chart_filters = {"id": chart_id, "created_by": request.user}
+        chart_filters = {"id": chart_id}
         if project:
             chart_filters["project"] = project
         else:
@@ -587,7 +587,7 @@ class CoherenceEvaluateView(APIView):
 
             # Verify user owns the chart
             try:
-                chart_filters = {"id": chart_id, "created_by": request.user}
+                chart_filters = {"id": chart_id}
                 if project:
                     chart_filters["project"] = project
                 else:
@@ -771,7 +771,6 @@ class StrategyEvaluateView(APIView):
             strategy=strategy,
             execution_mode=execution_mode,
         ):
-
             if not chart_id or not node_id:
                 return Response(
                     {"error": "chart_id and node_id are required"},
@@ -803,7 +802,7 @@ class StrategyEvaluateView(APIView):
 
             # Verify user owns the chart
             try:
-                chart_filters = {"id": chart_id, "created_by": request.user}
+                chart_filters = {"id": chart_id}
                 if project:
                     chart_filters["project"] = project
                 else:
@@ -830,7 +829,7 @@ class StrategyEvaluateView(APIView):
                 )
 
             # Fetch project-level context for L1 (Domain layer)
-            pillar_filters = {"user": request.user}
+            pillar_filters = {}
             if project:
                 pillar_filters["project"] = project
             else:
@@ -990,7 +989,6 @@ class StrategyCompareView(APIView):
             feature="pxnodes",
             strategies=strategies_list,
         ):
-
             if not chart_id or not node_id:
                 return Response(
                     {"error": "chart_id and node_id are required"},
@@ -999,7 +997,7 @@ class StrategyCompareView(APIView):
 
             # Verify user owns the chart
             try:
-                chart_filters = {"id": chart_id, "created_by": request.user}
+                chart_filters = {"id": chart_id}
                 if project:
                     chart_filters["project"] = project
                 else:
@@ -1026,7 +1024,7 @@ class StrategyCompareView(APIView):
                 )
 
             # Fetch project-level context for L1 (Domain layer)
-            pillar_filters = {"user": request.user}
+            pillar_filters = {}
             if project:
                 pillar_filters["project"] = project
             else:
@@ -1141,7 +1139,6 @@ class ContextBuildView(APIView):
             feature="pxnodes",
             strategy=strategy,
         ):
-
             if not chart_id or not node_id:
                 return Response(
                     {"error": "chart_id and node_id are required"},
@@ -1164,7 +1161,7 @@ class ContextBuildView(APIView):
 
             # Verify user owns the chart
             try:
-                chart_filters = {"id": chart_id, "created_by": request.user}
+                chart_filters = {"id": chart_id}
                 if project:
                     chart_filters["project"] = project
                 else:

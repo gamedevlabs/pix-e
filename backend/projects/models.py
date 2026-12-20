@@ -11,9 +11,6 @@ class Project(models.Model):
     owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="projects")
     name = models.CharField(max_length=255, blank=True, default="")
     description = models.TextField(blank=True, default="")
-    is_current = models.BooleanField(
-        default=False, help_text="Whether this is the user's current project"
-    )
 
     genres = models.JSONField(default=list, blank=True)
 
@@ -25,13 +22,6 @@ class Project(models.Model):
     class Meta:
         db_table = "projects_project"
         ordering = ["-updated_at"]
-        constraints = [
-            models.UniqueConstraint(
-                fields=["owner"],
-                condition=models.Q(is_current=True),
-                name="one_current_project_per_user",
-            )
-        ]
 
     def __str__(self) -> str:
         return f"{self.owner.username}'s project: {self.name or 'Untitled'}"
@@ -57,6 +47,9 @@ class ProjectMembership(models.Model):
     role = models.CharField(
         max_length=20, choices=ProjectRole.choices, default=ProjectRole.MEMBER
     )
+    is_current = models.BooleanField(
+        default=False, help_text="Whether this is the user's current project"
+    )
     joined_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -65,7 +58,12 @@ class ProjectMembership(models.Model):
             models.UniqueConstraint(
                 fields=["user", "project"],
                 name="one_membership_per_user_per_project",
-            )
+            ),
+            models.UniqueConstraint(
+                fields=["user"],
+                condition=models.Q(is_current=True),
+                name="one_current_project_per_user",
+            ),
         ]
         ordering = ["-joined_at"]
 
