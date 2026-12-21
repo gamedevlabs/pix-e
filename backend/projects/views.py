@@ -35,6 +35,7 @@ class ProjectViewSet(ModelViewSet):
         user = cast(User, self.request.user)
         return (
             Project.objects.filter(memberships__user=user)
+            .prefetch_related("memberships")
             .distinct()
             .order_by("-updated_at")
         )

@@ -1,4 +1,4 @@
-﻿import type { Project } from '~/utils/project'
+﻿import type { Project, ProjectRole } from '~/utils/project'
 import { useApi } from '~/composables/useApi'
 
 export const useProjectHandler = () => {
@@ -9,6 +9,11 @@ export const useProjectHandler = () => {
   //const projects = useState<Project[]>('project_projects', () => [])
 
   const isProjectSelected = computed(() => !!currentProjectId.value)
+
+  const userProjectRole = computed<ProjectRole | null>(() => currentProject.value?.role ?? null)
+  const canEdit = computed(() => ['owner', 'admin', 'member'].includes(userProjectRole.value ?? ''))
+  const isAdmin = computed(() => ['owner', 'admin'].includes(userProjectRole.value ?? ''))
+  const isOwner = computed(() => userProjectRole.value === 'owner')
 
   const { apiFetch } = useApi()
   const { items, createItem, updateItem, fetchAll, fetchById, deleteItem } =
@@ -98,6 +103,10 @@ export const useProjectHandler = () => {
     currentProject,
     projects: items,
     isProjectSelected: readonly(isProjectSelected),
+    userProjectRole: readonly(userProjectRole),
+    canEdit: readonly(canEdit),
+    isAdmin: readonly(isAdmin),
+    isOwner: readonly(isOwner),
 
     fetchProjects,
     fetchProjectById,

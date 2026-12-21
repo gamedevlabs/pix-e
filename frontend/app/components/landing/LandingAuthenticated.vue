@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui'
+import type { ProjectRole } from '~/utils/project'
 import LandingStandaloneModuleCard from '~/components/landing/LandingStandaloneModuleCard.vue'
 import ProjectImporter from '~/components/ProjectImporter.vue'
 
@@ -8,6 +9,8 @@ interface ProjectCard {
   label: string
   description?: string
   icon?: string
+  role?: ProjectRole
+  owner?: string
   initials?: string
   updatedAt?: string
 }
@@ -49,6 +52,8 @@ const projectCards = computed<ProjectCard[]>(() => {
     description: p.description || undefined,
     icon: p.icon || undefined,
     initials: getInitials(p.name),
+    role: p.role || undefined,
+    owner: p.owner || undefined,
     updatedAt: p.updated_at,
   }))
 })
@@ -64,12 +69,13 @@ const standaloneModules: StandaloneModule[] = [
   },
 ]
 
-const getProjectMenuItems = (projectId: number): DropdownMenuItem[][] => [
+const getProjectMenuItems = (projectId: number, role: ProjectRole): DropdownMenuItem[][] => [
   [
     {
       label: 'Edit',
       icon: 'i-lucide-pencil',
       onSelect: () => router.push(`/settings?id=${projectId}`),
+      disabled: role == 'guest' || undefined,
     },
     {
       label: 'Duplicate',
@@ -88,6 +94,7 @@ const getProjectMenuItems = (projectId: number): DropdownMenuItem[][] => [
           await deleteProject(projectId)
         }
       },
+      disabled: role !== 'owner',
     },
   ],
 ]
@@ -165,7 +172,17 @@ async function handleSuccessfulProjectImport() {
         />
       </div>
 
-      <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div v-else class="project-grid">
+        <div class="project-grid-header">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span>role</span>
+          <span>owner</span>
+          <span>updated</span>
+          <span></span>
+        </div>
+
         <LandingProjectCard
           v-for="project in projectCards"
           :id="project.id"
@@ -174,8 +191,10 @@ async function handleSuccessfulProjectImport() {
           :description="project.description"
           :icon="project.icon"
           :initials="project.initials"
+          :role="project.role"
+          :owner="project.owner"
           :updated-at="project.updatedAt"
-          :menu-items="getProjectMenuItems(project.id)"
+          :menu-items="getProjectMenuItems(project.id, project.role)"
           @click="handleProjectClick(project.id, $event)"
         />
       </div>

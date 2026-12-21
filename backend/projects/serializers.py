@@ -5,6 +5,8 @@ from .models import Project, ProjectMembership
 
 class ProjectSerializer(serializers.ModelSerializer):
     is_current = serializers.SerializerMethodField()
+    role = serializers.SerializerMethodField()
+    owner = serializers.StringRelatedField()
 
     class Meta:
         model = Project
@@ -15,10 +17,12 @@ class ProjectSerializer(serializers.ModelSerializer):
             "genres",
             "target_platforms",
             "is_current",
+            "role",
+            "owner",
             "created_at",
             "updated_at",
         ]
-        read_only_fields = ["id", "created_at", "updated_at"]
+        read_only_fields = ["id", "owner", "created_at", "updated_at"]
 
     def validate_genres(self, value):
         if not isinstance(value, list):
@@ -36,6 +40,21 @@ class ProjectSerializer(serializers.ModelSerializer):
         return ProjectMembership.objects.filter(
             user=request.user, project=obj, is_current=True
         ).exists()
+
+    def get_role(self, obj: Project) -> str | None:
+        request = self.context.get("request")
+        if (
+            not request
+            or not getattr(request, "user", None)
+            or not request.user.is_authenticated
+        ):
+            return None
+        if request.user.id == obj.owner_id:
+            return "owner"
+        for membership in obj.memberships.all():
+            if membership.user_id == request.user.id:
+                return membership.role
+        return None
 
 
 class ProjectTransferSerializer(serializers.ModelSerializer):

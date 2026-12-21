@@ -121,3 +121,36 @@
   --ui-error: var(--ui-color-error-400);
   --ui-neutral: var(--ui-color-neutral-400);
 }
+
+.project-grid {
+  display: grid;
+  grid-template-columns:
+    [icon] auto
+    [name] auto
+    [description] minmax(0, 1fr)
+    [role] auto
+    [owner] auto
+    [updated] auto
+    [actions] auto;
+  gap: 0;
+}
+
+.project-grid-header {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  padding: 0.75rem;
+  /* border-bottom: 1px solid var(--ui-color-neutral-200); */
+  gap: 1rem;
+}
+
+.project-grid-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: 0.75rem;
+  /* border-bottom: 1px solid var(--ui-color-neutral-100); */
+  transition: background-color 150ms;
+  gap: 1rem;
+}
